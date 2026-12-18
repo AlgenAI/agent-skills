@@ -9,6 +9,26 @@ Omnibus, the DPF appeal), say so in the report and name the source to re-check.
 2002/58/EC (ePrivacy), as amended by Directive 2009/136/EC, which applies through each Member
 State's national law.
 
+## Keeping this file current
+
+Last verified: **18 December 2026** (also `law-verified` in SKILL.md metadata). Re-verify
+against the primary sources listed below before every release, at least every three months, and
+whenever a trigger in `applicability.md` ("Reassess when") happens. Record the new date in both
+places and a CHANGELOG line saying what changed. If a review runs more than three months after
+that date, say in the report that the law reference may be out of date.
+
+## Primary sources
+
+- GDPR, Regulation (EU) 2016/679: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- ePrivacy Directive 2002/58/EC: https://eur-lex.europa.eu/eli/dir/2002/58/oj
+- Procedural regulation (EU) 2025/2518: https://eur-lex.europa.eu/eli/reg/2025/2518/oj
+- Standard contractual clauses and the Commission's transfer pages:
+  https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection_en
+- Digital Omnibus procedure file:
+  https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0360(COD)
+- EDPB guidelines, opinions and statements: https://www.edpb.europa.eu/documents_en
+- CJEU case law (search by case number): https://curia.europa.eu
+
 ## Status on 18 December 2026
 
 | Text | Status |

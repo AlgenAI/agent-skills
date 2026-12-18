@@ -1,5 +1,9 @@
 # Algen agent skills
 
+[![Release](https://img.shields.io/github/v/release/AlgenAI/agent-skills)](https://github.com/AlgenAI/agent-skills/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Law verified](https://img.shields.io/badge/law%20verified-2026--12--18-green)](#skills)
+
 **Free, open skills for coding agents by [Algen AI](https://algen.ai). They review real
 systems (the web app, the API, the AI agent and the infrastructure, read together) against a
 specific law or standard, with file-and-line evidence for every finding, a fix plan, and fixes
@@ -10,10 +14,18 @@ that reads [Agent Skills](https://agentskills.io). MIT licensed.
 
 ## Skills
 
-| Skill | Reviews code against | Status | Details |
-|---|---|---|---|
-| [`dpdp-review`](skills/dpdp-review/SKILL.md) | India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025, with what is in force today under the IT Act, SPDI Rules and CERT-In Directions | 1.2.2 · [evals: 0.96 vs 0.88](evals/RESULTS.md) | [docs/dpdp-review.md](docs/dpdp-review.md) |
-| [`gdpr-review`](skills/gdpr-review/SKILL.md) | The EU GDPR and the ePrivacy Directive's cookie and marketing rules, including transfers outside the EEA | 1.0.0 · evals written, not yet run | [docs/gdpr-review.md](docs/gdpr-review.md) |
+| Skill | Reviews code against | Version | Law verified | Evals | Details |
+|---|---|---|---|---|---|
+| [`dpdp-review`](skills/dpdp-review/SKILL.md) | India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025, with what is in force today under the IT Act, SPDI Rules and CERT-In Directions | 1.3.0 | 18 Dec 2026 | [0.96 with, 0.88 without](evals/RESULTS.md) (on 1.1.0) | [docs](docs/dpdp-review.md) |
+| [`gdpr-review`](skills/gdpr-review/SKILL.md) | The EU GDPR and the ePrivacy Directive's cookie and marketing rules, including transfers outside the EEA | 1.0.0 | 18 Dec 2026 | written, not yet run | [docs](docs/gdpr-review.md) |
+
+**Modes:** `full`, `quick`, `diff` (a pull request's changes), `verify` (re-check an earlier
+report), `applicability`, `ai`, `fix`; for example `/gdpr-review diff`.
+
+**Works with** Claude Code, Codex, Cursor, Gemini CLI, Windsurf, GitHub Copilot and other agents
+that read Agent Skills. **Reads** any language; the scanner knows Next.js, Express, FastAPI,
+Starlette, Flask, Terraform, CloudFormation, docker compose, Caddy, systemd and common
+LLM agent runtimes, and lists what it does not parse.
 
 More will follow in this repository.
 
@@ -54,6 +66,22 @@ must be on).
 
 **Other agents**: copy `skills/<skill>` to the agent's skills folder, or point the agent at it in
 `AGENTS.md`, for example: `For GDPR reviews, follow skills/gdpr-review/SKILL.md and its references/.`
+
+## What these skills cannot verify
+
+A code review sees code. It cannot see, and the report lists as questions for a human:
+- **Production configuration** that is not in the repository: environment values, console
+  settings, the deployed region, whether tracing captures content in production.
+- **Contracts and paperwork:** whether processor agreements, transfer clauses, records of
+  processing, DPIAs or breach runbooks exist, are signed, and match the code.
+- **Organisational practice:** whether logs are reviewed, the runbook was exercised, requests
+  are answered on time, staff are trained.
+- **Legal judgements:** which lawful basis or exemption applies, retention periods, notice
+  wording, Member State or sector rules. These are listed as decisions, never made in code.
+- **Data it cannot read:** live databases, backups, vendor systems, other repositories not
+  given to it, and git history unless the opt-in sweep is used.
+
+No skill certifies compliance, and no report gives a compliance percentage.
 
 ## How every skill works
 

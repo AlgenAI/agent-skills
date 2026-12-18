@@ -20,6 +20,17 @@ the SPDI Rules 2011 and the CERT-In Directions 2022. This skill tells you which 
 > Engineering aid, not legal advice. It never certifies compliance; it lists the decisions
 > that belong to you and your counsel.
 
+## Modes
+
+`full` (default), `quick` (top risks, at most ten findings), `diff` (only what a branch or pull
+request changes, against an earlier report's IDs), `verify` (re-check an earlier report's
+findings), `applicability`, `ai` (AI features: checks M1-M8, including memory, vector stores,
+tool permissions and data passed between agents), `fix` (approved work packages). Name one, for
+example `/dpdp-review diff`, or the skill infers it.
+
+The law reference was last verified on **18 December 2026**; see `references/law.md` for the
+sources and the review schedule.
+
 ## What it covers
 
 | | |

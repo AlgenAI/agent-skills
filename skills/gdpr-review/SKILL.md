@@ -1,12 +1,13 @@
 ---
 name: gdpr-review
-description: Reviews code for EU GDPR compliance, from one repository to a whole system (frontend, backend, AI agent, infrastructure). First tests whether the GDPR applies, then reports violations with file:line evidence and Article citations, writes a phased fix plan, and implements fixes only after the user approves them. Covers ePrivacy cookie consent and transfers outside the EEA. Also answers questions about the GDPR with citations, and drafts privacy notices, records of processing, DPIA screenings, breach notices and data subject request replies. Use when asked whether the GDPR applies, to audit, review or check code for GDPR, EU data protection, cookie consent or privacy compliance, to fix GDPR findings, or to explain or draft for the GDPR. Not for India's DPDP Act (use dpdp-review), CCPA-only or UK-only work.
+description: Audits applications, APIs, databases, AI agents and infrastructure for the EU GDPR and ePrivacy cookie rules, with file:line evidence and Article citations. Tests first whether the GDPR applies (including to non-EU companies and processors), traces personal data across repositories, AI flows and countries, checks lawful basis, consent and cookies, security, breaches, retention and deletion, rights and transfers, then writes a phased fix plan and implements fixes only after the user approves them. Reviews a whole system, only a pull request's changes, or re-checks earlier findings. Also answers GDPR questions with citations and drafts privacy notices, records of processing, DPIA screenings, breach notices and data subject request replies. Use for GDPR audits, EU data protection, cookie consent or privacy compliance, AI privacy reviews, fixing GDPR findings, or GDPR questions and drafts. Not for India's DPDP Act (use dpdp-review), CCPA-only or UK-only work.
 license: MIT
 metadata:
   author: Algen AI (https://algen.ai)
   version: "1.0.0"
-  tags: "gdpr, eprivacy, privacy, data-protection, compliance, eu, cookies, code-review"
-  law-checked: "GDPR (EU) 2016/679 as in force on 18 Dec 2026; ePrivacy Directive 2002/58/EC Art. 5(3), 13"
+  tags: "gdpr, eprivacy, eu, privacy, data-protection, compliance, cookie-consent, pii-detection, data-retention, international-transfers, ai-governance, privacy-engineering, security-audit, code-review"
+  law-checked: "GDPR (EU) 2016/679; ePrivacy Directive 2002/58/EC Art. 5(3), 13"
+  law-verified: "2026-12-18"
 ---
 
 # GDPR code review
@@ -86,6 +87,21 @@ Not every request is a review. Match the request:
   the code and the user. Mark every placeholder you could not fill, and mark the draft for legal
   review.
 - **A fix to known findings**: go to step 6, still only for what the user approves.
+
+## Review modes
+
+The user may name a mode (for example `/gdpr-review diff`); otherwise infer it from the request,
+and use **full** when unsure. Every mode keeps the ground rules.
+
+| Mode | What it does |
+|---|---|
+| `full` | The whole workflow below: applicability, map, checklist A-N, report, plan. |
+| `quick` | Applicability, the scanner, and a short read of the riskiest areas it points to (access control, personal data in the wrong places, tracking, AI flows, erasure). Report at most ten findings, each still with evidence, and say what a full review would add. No fix plan. |
+| `diff` | Only what a branch or pull request changes: the changed files, and the data flows, tables, routes and processors they touch. Compare against the base branch; where an earlier report exists, keep its IDs and say which findings the change fixes, worsens or adds. |
+| `verify` | Re-check every finding of an earlier report (the user gives it, or `findings.json`) against the current code: fixed (with evidence), still open, changed, or no longer applicable. Add only new Critical or High findings seen on the way. |
+| `applicability` | Step 1 only: the verdict per processing activity, with evidence. |
+| `ai` | Sections M, C6, E3 and G (processors) for the AI features only. |
+| `fix` | Step 6 for work packages the user has already approved. |
 
 ## Ground rules
 
@@ -233,8 +249,10 @@ found; a stack with no note gets the checklist alone, and you say so. Then go th
 `references/checklist.md` section by section, A to N (N only where the product is a processor
 for some activity), for the activities step 1 found the GDPR applies to (or may apply to). Skip
 checks whose own trigger is not met, and say so once. For each check record one of: finding,
-compliant (with evidence), not applicable (with reason), or needs a human. Trace end to end at
-least:
+compliant (with evidence), not applicable (with reason), or needs a human. Tracing means reading
+code and configuration, never running the flow against real systems or data (rule 1); a
+deletion is proven later by a test with synthetic data, as part of an approved fix. Trace end to
+end at least:
 - one person through erasure (E3), including derived data, caches, logs, AI stores, processors
   and backups;
 - one public link and one sign-in path for access control (C2);
@@ -242,8 +260,8 @@ least:
   requests happen before the user answers the banner;
 - one access request (F2): can the system produce everything held about one person, in a
   machine-readable export (F6)?
-- where there is an AI feature, one question from the user to the model and every log, trace
-  and store it leaves, and the region each is in (M1-M5, G3);
+- where there is an AI feature, one question from the user to the model and every log, trace,
+  memory and index it leaves, and the region each is in (M1-M8, G3);
 - where the product is a processor, one customer instruction to erase one person's data (N1).
 
 Before reporting, re-open the evidence for each Critical and High finding (rule 9).

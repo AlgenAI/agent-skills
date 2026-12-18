@@ -9,6 +9,14 @@ Sources (read the primary text when a finding depends on exact wording):
 Section numbers below are the Act's ("s."); rule numbers are the Rules' ("r."). Rule text here is
 a paraphrase: quote the Gazette, not this file, in anything a lawyer will read.
 
+## Keeping this file current
+
+Last verified: **18 December 2026** (also `law-verified` in SKILL.md metadata). Re-verify
+against the primary sources listed above (the Gazette texts and MeitY's copies) before every
+release, at least every three months, and whenever a trigger in `applicability.md` ("Reassess when") happens. Record the new date in both
+places and a CHANGELOG line saying what changed. If a review runs more than three months after
+that date, say in the report that the law reference may be out of date.
+
 ## When each obligation applies (r. 1, G.S.R. 843(E))
 
 | From | What is in force |

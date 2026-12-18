@@ -11,7 +11,8 @@ class of problem before a release:
 1. SKILL.md frontmatter follows the Agent Skills spec: name matches the folder, only known
    top-level keys, metadata values are strings, a semantic version, tags, and a description
    under 1024 characters whose first sentence fits a directory card (200 characters).
-2. SKILL.md is under 500 lines.
+2. SKILL.md is under 500 lines; a skill with references/law.md records the date the law was last
+   verified (metadata law-verified) and law.md states the same date.
 3. No file in a skill matches a risky pattern (key files, credential stores, starting programs,
    network fetches, shell pipes, obfuscation, persistence, text that reads like instructions
    to override an agent, environment dumps). SKILL.md and everything outside scripts/ must have
@@ -140,6 +141,19 @@ def check_skill(skill_dir: str) -> list[str]:
     for key in ("author", "tags"):
         if not meta.get(key):
             problems.append(f"metadata {key} is missing")
+    if os.path.isfile(os.path.join(skill_dir, "references", "law.md")):
+        verified = meta.get("law-verified", "").strip('"')
+        if not re.fullmatch(r"20\d\d-[01]\d-[0-3]\d", verified):
+            problems.append('metadata law-verified must be the date the law was last checked, '
+                            'as "YYYY-MM-DD"')
+        else:
+            with open(os.path.join(skill_dir, "references", "law.md"), encoding="utf-8") as f:
+                law = f.read()
+            y, m, d = verified.split("-")
+            months = ["January", "February", "March", "April", "May", "June", "July", "August",
+                      "September", "October", "November", "December"]
+            if f"{int(d)} {months[int(m) - 1]} {y}" not in law:
+                problems.append("references/law.md must state the same last-verified date")
     lines = text.count("\n") + 1
     if lines > 500:
         problems.append(f"SKILL.md is {lines} lines (keep it under 500; move detail to "

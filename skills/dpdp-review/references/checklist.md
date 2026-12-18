@@ -475,6 +475,25 @@ data, whether the model is hosted or runs locally.
   refuses providers that are not in the processor register, or the switch is documented as a
   processing change. Prompts carry only what the task needs (G2); earlier answers in a
   conversation can carry other people's data into the prompt.
+- M6 Memory and vector stores (s. 8(5), 8(7), 12(3)). Agent memory, long-term user profiles,
+  embeddings and the metadata stored beside them (source text, user ids, document titles) are
+  personal data. Each store is scoped per user and per tenant at query time (a retrieval filter
+  that defaults to "all tenants" or trusts a client-supplied tenant id is a C2 finding), has a
+  retention period, and is reached by erasure: deleting a document or a person removes its
+  vectors and metadata, not only the source row (E3). Re-embedding jobs and caches of retrieved
+  chunks count as copies.
+- M7 Tool permissions and human approval (s. 8(5)). Each tool an agent can call reaches only the
+  data its task needs, with the asking user's permissions, not a service account's (M1 for
+  queries; the same for file, email, CRM and HTTP tools). Actions with effects on people
+  (sending messages, changing or deleting records, exporting data, making decisions about
+  someone) need a human approval step that cannot be skipped by the model's own output, and are
+  logged with who approved them (C3, H1).
+- M8 Data passed between agents and services. Sub-agents, tool calls and agent-to-agent messages
+  carry only what the next step needs: a full conversation or user profile forwarded to every
+  sub-agent or external tool spreads personal data to stores and processors the inventory does
+  not list (A1, G1). Check what each hand-off sends, where the receiver logs or keeps it, and
+  that erasure reaches it (E3). Routing between models or providers by cost or load is a change
+  of processor and often of country (M5, G3).
 
 ## N. When you are a Data Processor (s. 8(1), 8(2), 8(5)-(8), r. 6(1)(f))
 
