@@ -13,4 +13,4 @@ the checks. A stack with no note gets the checklist alone.
 
 Adding a note: copy the shape of an existing one (the same four headings), keep it under about
 60 lines, cite checklist IDs, and add it to the table. If the scanner should find something new
-for the stack, add a detector too (`scripts/dpdp_scan/detectors/__init__.py` says how).
+for the stack, add a detector too (`scripts/privacy_scan/detectors/__init__.py` says how).

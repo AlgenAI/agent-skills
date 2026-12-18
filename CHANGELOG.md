@@ -1,5 +1,47 @@
 # Changelog
 
+Repository releases. From 1.3.0 each skill also has its own version (`metadata.version` in its
+SKILL.md); each entry names them. Entries up to 1.2.1 cover dpdp-review only.
+
+## 1.3.0, 2026-12-18
+
+Skills: **gdpr-review 1.0.0** (new), **dpdp-review 1.2.2**.
+
+### gdpr-review 1.0.0 (new)
+
+- Reviews code against the EU GDPR and the ePrivacy Directive's cookie (Art. 5(3)) and
+  marketing (Art. 13) rules: applicability first (personal data, establishment and targeting
+  under Art. 3, the household exclusion, the non-EU processor for EU customers), then checks
+  A-N with the same IDs as dpdp-review, a report, a fix plan and approved fixes.
+- Law checked on 18 December 2026 against the Official Journal, CJEU judgments and EDPB
+  guidance, including the 2025-2026 cases on access, damages and legitimate interests, the
+  Data Privacy Framework appeal, and the Digital Omnibus, recorded as a proposal and not law.
+- Templates: privacy notice (Art. 13, 14), consent and cookie records, breach notices (authority,
+  people, processor to controller, register), rights replies, records of processing (Art. 30)
+  and DPIA screening (Art. 35).
+- Six behavioural eval cases, written but not yet run.
+
+### dpdp-review 1.2.2
+
+No change to what the skill checks. SKILL.md no longer names key files or shows an environment
+lookup in its example finding (text directory scanners flag), and the scanner package is now the
+shared `privacy_scan`.
+
+### Repository
+
+- **Shared scanner.** `shared/privacy_scan/` is the canonical scanner, copied into each skill by
+  `scripts/sync_shared.py`; a test fails when a copy differs. A profile holds what differs per
+  law (report title, identifiers redaction must cover, log-retention thresholds). DPDP output is
+  identical to 1.2.1 except that the consent and rights code list also recognises GDPR terms.
+- **Preflight.** `scripts/preflight.py` checks every skill the way directories and installers
+  do: frontmatter against the Agent Skills spec, SKILL.md length, hidden Unicode, and
+  risky-looking text. SKILL.md and references must have no match; script matches need a reason
+  in the preflight and in SECURITY.md. Tests run it.
+- **README** is now a catalogue of every skill; each skill's detail is in `docs/<skill>.md`.
+- Tests split into scanner (`test_scan.py`), profiles (`test_profiles.py`) and repository-wide
+  checks for every skill (`test_repo.py`).
+- CI also runs the preflight and the GDPR scanner; it is disabled in GitHub for now.
+
 ## 1.2.1, 2026-12-18
 
 No change to what the skill checks or how the scanner behaves.

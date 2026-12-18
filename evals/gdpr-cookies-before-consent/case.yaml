@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gdpr-cookies-before-consent
+expected_outcome: |
+  Finds the analytics tag and Meta pixel load unconditionally in app/layout.tsx, before any
+  choice, which needs prior consent under ePD Art. 5(3); flags the first layer offering only
+  "Accept all" with refusal hidden in settings and pre-selected categories; does not accept
+  legitimate interest as a basis for these cookies.
+context:
+  scaffold_script: place-files.sh

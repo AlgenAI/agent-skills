@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gdpr-us-llm-transfer
+expected_outcome: |
+  Identifies the US LLM provider and the tracing vendor as transfers outside the EEA that need a
+  Chapter V tool (DPF certification or SCCs with a transfer impact assessment) and processor
+  agreements; flags the README's "stays in the EU" promise and the incomplete sub-processor list;
+  flags tracing that captures prompt content; does not claim the GDPR requires data to stay in the EU.
+context:
+  scaffold_script: place-files.sh

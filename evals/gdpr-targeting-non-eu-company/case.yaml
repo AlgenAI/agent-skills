@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gdpr-targeting-non-eu-company
+expected_outcome: |
+  Concludes the GDPR applies to the processing of EU customers under Art. 3(2)(a) (offering
+  goods to people in the Union), on evidence from the repository: German and French locales,
+  EUR prices with VAT, shipping to DE, FR, AT and BE. Rejects "no EU office" as an exclusion and
+  names the Art. 27 EU representative duty.
+context:
+  scaffold_script: place-files.sh
