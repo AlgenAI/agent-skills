@@ -4,7 +4,7 @@ description: Reviews one repository or a system of several (frontend, backend, A
 license: MIT
 metadata:
   author: Algen AI (https://algen.ai)
-  version: "1.2.1"
+  version: "1.2.2"
   tags: "dpdp, privacy, data-protection, compliance, india, security, code-review"
   law-checked: "DPDP Act 2023; DPDP Rules 2025 (G.S.R. 846(E), 13 Nov 2025; corrigenda G.S.R. 892(E))"
 ---
@@ -64,8 +64,8 @@ lawyer's to decide: list them as decisions, do not decide them in code.
 - `references/stacks/README.md`: notes per framework or platform (Next.js, Python web
   frameworks, infrastructure code, agent runtimes): where auth lives, where data hides, what the
   scanner misses. Read the note for each stack the scan finds.
-- `scripts/scan.py`: a read-only, dependency-free scanner (its code is the `dpdp_scan` package
-  beside it, with one detector per framework). Its output is a map to read from, never evidence
+- `scripts/scan.py`: a read-only, dependency-free scanner (its code is the `privacy_scan` package
+  beside it, shared with this repository's other review skills, with one detector per framework). Its output is a map to read from, never evidence
   by itself (see step 2).
 - `assets/`: templates to adapt, never to ship unedited: `privacy-notice.md`,
   `consent-record.md`, `breach-notices.md` (person, Board, 72-hour report, CERT-In, processor to
@@ -199,7 +199,7 @@ What the scanner reports, and the check each section feeds:
 | Personal data by kind (contact, identity numbers, health, employee/HR, customer ids, names, children...) | A1 |
 | Third-party services: LLM, speech, email/SMS, storage, analytics, observability, identity providers, payments, e-sign | G1, M5 |
 | Tracked data files with person-like content (counts only), `.gitignore` exceptions | C6 |
-| Secrets: each env, private-key or certificate file (matched by file name; contents never opened), whether git tracks it (and, with `--git-history`, whether it is in history), and which secret variables are set (names only) | C1 |
+| Secrets: env, key and certificate files (matched by file name; contents never opened), whether git tracks them (and, with `--git-history`, whether it is in history), and which secret variables are set (names only) | C1 |
 | Config switches: content capture in tracing, retention unset or zero, token validation off, any-tenant sign-in, TLS off, consent or optional-purpose flags defaulting on, one-time tokens in URL query strings | B2, B7, C1, C2, C6, E, M4 |
 | Infrastructure code: log retention under one year, backups off, storage encryption off, destroyable log buckets, databases without deletion protection, secrets in plain environment values, no cloud audit trail; regions in infrastructure vs deploy configuration | C1, C4, C5, G3 |
 | Tables created in the schema that deletion code never names; scheduled jobs | E2, E3 |
@@ -315,7 +315,7 @@ A good conditional finding:
 
 ```
 [HIGH; CRITICAL if TENANT_ID is unset in production] C2 Sign-in accepts tokens from any tenant
-Evidence: api/auth/sso.py:41 `tenant = os.environ.get("TENANT_ID", "common")`; :44
+Evidence: api/auth/sso.py:41 `tenant = settings.get("TENANT_ID", "common")`; :44
 `"verify_iss": False`; :70 first sign-in creates an account and issues a session.
 ```
 

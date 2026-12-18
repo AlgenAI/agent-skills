@@ -1,0 +1,112 @@
+# GDPR review: <system or repository>, <YYYY-MM-DD>
+
+> Engineering review against the EU General Data Protection Regulation (Regulation (EU) 2016/679)
+> and the ePrivacy Directive's cookie and marketing rules. Not legal advice. Decisions marked
+> "Needs a human" belong to the controller and its counsel. The GDPR has applied since
+> 25 May 2018: gaps below are current, not future, unless marked otherwise. Findings marked
+> "depends on Member State law" need the national rule for the countries the product serves.
+
+## Scope
+
+- Product and data subjects: ...
+- Repositories: <name> (what it is), ... For one repository, drop the Repo columns below.
+- Territory: established in the EU (Art. 3(1)) / not established, but offers goods or services
+  to, or monitors, people in the EU (Art. 3(2)(a)/(b)) / non-EU processor for EU customers
+  (duties through the Art. 28 contract and Chapter V transfers). Evidence: ...
+- Member States served (as far as known): ...
+- Role: controller for ...; processor for ...; joint controller with ... for ...
+- Applicability, per processing activity:
+
+| Activity | Verdict | Basis (facts and provisions) | Confidence |
+|---|---|---|---|
+| <e.g. account management> | Applies / Applies in part / May apply / Does not apply / Cannot tell | ... | high / medium / low |
+
+- Not in scope / assumptions: ... (infrastructure not visible in code, contracts, policies,
+  production values of settings, national law)
+- Method: personal-data map, checklist A-N, files read: N; scanner output as leads only;
+  Critical and High findings re-checked against the code.
+
+## Summary
+
+| Severity | Count | Main themes |
+|---|---|---|
+| Critical | | (note any conditional: "1 possible, if X") |
+| High | | |
+| Medium | | |
+| Low | | |
+
+Top three risks in one sentence each.
+
+## Personal data map
+
+| Data | Whose | Where stored (repo: table, file, cache, browser, cookie) | Basis | Sent to (country) | Erased when |
+|---|---|---|---|---|---|
+
+For several repositories, add the flows between them in one line each: what crosses, how it is
+authenticated, where the receiving side stores or logs it, and in which region.
+
+## Findings
+
+### [SEVERITY] <ID> <title> (<repo>)
+- Ticket: <one-line summary, ready to paste into an issue tracker>
+- Provision: Art. ... / ePD Art. ... ; "Good practice" for checks that cite no provision
+- Depends on Member State law: no / yes (<which rule, which countries>)
+- Evidence: `path:line` - `short quote`
+- Root cause: the function and line that produce the behaviour, and why (not only the symptom)
+- Why it fails: ...
+- Fix: ... (work package WPn)
+
+Conditional severity: `[HIGH; CRITICAL if <setting> is <value> in production]`, with the
+question repeated under "Needs a human".
+
+Medium and Low findings may be a table: ID, Repo, Ticket, Root cause (`path:line`), Fix (WP).
+
+When a later review (a new skill version, a re-run) changes the report, mark new and changed
+findings, say what changed (new, re-rated, narrowed, corrected), and keep the earlier IDs stable.
+
+## Already compliant
+
+- <ID> ... `path:line`
+
+## Needs a human
+
+- <ID or D-number> question, and why the answer changes the fix or the severity.
+
+Always ask, when the code cannot show it:
+- Is a data processing agreement with the Art. 28(3) terms signed with each processor (G2)?
+- Which transfer tool covers each flow outside the EEA: adequacy (and, for US importers, Data
+  Privacy Framework certification), standard contractual clauses with a transfer impact
+  assessment, or a derogation (G3)?
+- Which lawful basis applies to each purpose, and where legitimate interests are relied on, is
+  the assessment documented (A3, B13)?
+- Do records of processing exist and match what the code does (L1)?
+- Is there a DPIA for the high-risk processing found (L2)?
+- Has the breach runbook been exercised, and when (D3)?
+- Which Member States does the product serve, for the age of digital consent, national cookie
+  rules and employment law (I1, J1, K1)?
+
+## Fix plan
+
+| WP | Closes | Change | Repo | Type (code / policy / contract) | Decision needed | Effort |
+|---|---|---|---|---|---|---|
+
+Order: Critical security and unauthorised access first; then tracking before consent and
+transfers without a tool; then erasure and retention; then rights; then notices and documents.
+Each WP is one pull request with tests.
+
+**Which work packages should I implement?** (Nothing is changed until you say which.)
+
+## Optional: findings.json
+
+When the user wants issues filed, also write a machine-readable list next to the report (never
+inside a reviewed repository unless asked), one object per finding:
+
+```json
+{"id": "E3-1", "severity": "high", "conditional": "critical if ...", "repo": "api",
+ "ticket": "one-line summary", "provision": ["Art. 17(1)", "Art. 5(1)(e)"], "checks": ["E3"],
+ "member_state_law": false,
+ "evidence": [{"path": "app/x.py", "line": 42, "quote": "short quote"}],
+ "root_cause": "...", "fix": "...", "work_package": "WP4"}
+```
+
+No personal data or secret values in it, as in the report.

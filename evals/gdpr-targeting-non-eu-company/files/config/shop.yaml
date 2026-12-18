@@ -1,0 +1,10 @@
+company:
+  name: Kettle & Co. (example)
+  registered_office: Bengaluru, India
+locales: [en-IN, de-DE, fr-FR]
+currencies:
+  default: INR
+  eu: EUR
+shipping:
+  countries: [IN, DE, FR, AT, BE]
+  eu_carrier: example-parcel-eu

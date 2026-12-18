@@ -1,4 +1,6 @@
-"""Tests for skills/dpdp-review/scripts/scan.py. Standard library only: python3 -m unittest.
+"""Tests for the shared scanner (shared/privacy_scan), run through dpdp-review's scripts/scan.py.
+Standard library only: python3 -m unittest. GDPR-profile tests are in test_profiles.py;
+repository-wide checks (packaging, checklists, shared copies, preflight) in test_repo.py.
 
 Every fixture is synthetic. Each case pins a lead the scanner must find, or noise it must not
 report, so a change to a pattern shows up here first.
@@ -847,111 +849,6 @@ class Release120(RepoCase):
         risks = "\n".join(r["config_risks"])
         self.assertIn("backend/agent.yaml: no maintenance: block", risks)
         self.assertIn("other/agent.yaml:2 agent runtime housekeeping turned off", risks)
-
-
-class Packaging(unittest.TestCase):
-    def test_build_is_reproducible_and_checks(self):
-        sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
-        import build  # noqa: E402
-        skill = os.path.join(HERE, "..", "skills", "dpdp-review")
-        tmp = tempfile.mkdtemp(prefix="dpdp-build-")
-        try:
-            a, b = os.path.join(tmp, "a.zip"), os.path.join(tmp, "b.zip")
-            build.build(skill, a)
-            build.build(skill, b)
-            with open(a, "rb") as fa, open(b, "rb") as fb:
-                self.assertEqual(fa.read(), fb.read())
-            self.assertEqual(build.check(skill, a), [])
-            import zipfile
-            with zipfile.ZipFile(a) as zf:
-                self.assertIn("dpdp-review/SKILL.md", zf.namelist())
-                self.assertFalse(any("\\" in n for n in zf.namelist()))
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-
-    def test_versions_match(self):
-        root = os.path.join(HERE, "..")
-        with open(os.path.join(root, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
-            plugin = json.load(f)["version"]
-        with open(os.path.join(root, "skills", "dpdp-review", "SKILL.md"), encoding="utf-8") as f:
-            skill = re.search(r'^\s+version:\s*"([^"]+)"', f.read(), re.M).group(1)
-        self.assertEqual(plugin, skill)
-
-    def test_checklist_ids_are_unique_and_referenced_sections_exist(self):
-        root = os.path.join(HERE, "..", "skills", "dpdp-review")
-        with open(os.path.join(root, "references", "checklist.md"), encoding="utf-8") as f:
-            text = f.read()
-        ids = re.findall(r"^- ([A-N]\d+) ", text, re.M)
-        self.assertEqual(len(ids), len(set(ids)), "duplicate checklist IDs")
-        cited = set()
-        for dirpath, _, names in os.walk(os.path.dirname(SCRIPT)):
-            for name in names:
-                if name.endswith(".py"):
-                    with open(os.path.join(dirpath, name), encoding="utf-8") as f:
-                        cited |= set(re.findall(r"\b([A-N]\d)\b", f.read()))
-        self.assertGreater(len(cited), 20)
-        self.assertLessEqual(cited, set(ids), "the scanner cites IDs missing from the checklist")
-
-
-    def test_stack_notes_are_listed_and_complete(self):
-        stacks = os.path.join(HERE, "..", "skills", "dpdp-review", "references", "stacks")
-        with open(os.path.join(stacks, "README.md"), encoding="utf-8") as f:
-            listed = set(re.findall(r"`([\w-]+\.md)`", f.read()))
-        on_disk = {n for n in os.listdir(stacks) if n.endswith(".md") and n != "README.md"}
-        self.assertEqual(listed, on_disk)
-        for name in on_disk:
-            with open(os.path.join(stacks, name), encoding="utf-8") as f:
-                text = f.read()
-            for heading in ("## Where authentication lives", "## Where personal data hides",
-                            "## What the scanner sees, and misses", "## Fix shapes"):
-                self.assertIn(heading, text, name)
-
-    def test_detector_registry_is_consistent(self):
-        from dpdp_scan.analyse import CORE_LISTS
-        from dpdp_scan.detectors import REGISTRY
-        from dpdp_scan.report import CORE_SECTIONS
-        names = [d.name for d in REGISTRY]
-        self.assertEqual(len(names), len(set(names)))
-        orders = [o for o, _, _ in CORE_SECTIONS] + [o for d in REGISTRY for o, _, _ in d.sections]
-        self.assertEqual(len(orders), len(set(orders)), "two sections share an order number")
-        for d in REGISTRY:
-            for _, _, key in d.sections:
-                self.assertIn(key, d.lists + CORE_LISTS, f"{d.name} reports a key it never fills")
-
-    def test_list_detectors(self):
-        out = subprocess.run([sys.executable, SCRIPT, "--list-detectors"], capture_output=True,
-                             text=True, check=True).stdout
-        self.assertIn("nextjs: Next.js", out)
-        self.assertIn("infrastructure:", out)
-
-    def test_files_named_in_skill_exist(self):
-        skill = os.path.join(HERE, "..", "skills", "dpdp-review")
-        with open(os.path.join(skill, "SKILL.md"), encoding="utf-8") as f:
-            text = f.read()
-        named = set(re.findall(r"`((?:references|scripts)/[\w./-]+\.\w+)`", text))
-        named |= {"assets/" + n for n in re.findall(r"`([\w-]+\.md)`", text)
-                  if os.path.exists(os.path.join(skill, "assets", n))}
-        self.assertIn("references/applicability.md", named)
-        for rel in sorted(named):
-            self.assertTrue(os.path.isfile(os.path.join(skill, rel)), rel)
-        for name in ("privacy-notice.md", "consent-record.md", "breach-notices.md",
-                     "rights-requests.md"):
-            self.assertIn(f"`{name}`", text)
-
-    def test_eval_cases_are_complete(self):
-        evals = os.path.join(HERE, "..", "evals")
-        cases = [d for d in sorted(os.listdir(evals))
-                 if os.path.isdir(os.path.join(evals, d)) and d != "results"]
-        self.assertGreaterEqual(len(cases), 7)
-        for case in cases:
-            base = os.path.join(evals, case)
-            self.assertTrue(os.path.isfile(os.path.join(base, "prompt.md")), case)
-            graders = os.listdir(os.path.join(base, "graders"))
-            self.assertIn("skill-fired.md", graders, case)
-            self.assertGreaterEqual(len(graders), 3, case)
-            if os.path.isdir(os.path.join(base, "files")):
-                with open(os.path.join(base, "case.yaml"), encoding="utf-8") as f:
-                    self.assertIn("scaffold_script: place-files.sh", f.read(), case)
 
 
 if __name__ == "__main__":

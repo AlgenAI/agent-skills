@@ -9,7 +9,7 @@
     {
       "name": "algen-compliance",
       "source": "./",
-      "description": "Compliance reviews for coding agents: DPDP Act 2023 and DPDP Rules 2025 (India)."
+      "description": "Compliance reviews for coding agents: India's DPDP Act 2023 and DPDP Rules 2025, and the EU GDPR with ePrivacy cookie rules."
     }
   ]
 }

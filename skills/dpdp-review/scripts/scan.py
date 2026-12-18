@@ -22,8 +22,10 @@ used only on repositories you trust, because git reads the repository's own conf
     python3 scan.py <repo> [--format md|json] [--max N] [--patterns extra.json]
                            [--no-git] [--git-history] [--jobs N] [--list-detectors]
 
-The code is the dpdp_scan package next to this file. Framework- and ecosystem-specific checks
-are detectors in dpdp_scan/detectors/ (one module each; its __init__ says how to add one).
+The code is the privacy_scan package next to this file, shared with this repository's other
+skills (edit the canonical copy in shared/privacy_scan/, then run scripts/sync_shared.py). This
+file selects the DPDP profile. Framework- and ecosystem-specific checks are detectors in
+privacy_scan/detectors/ (one module each; its __init__ says how to add one).
 
 --patterns adds kinds for a sector or product without editing this file. Patterns are matched
 against the lower-cased line, so write them in lower case. For example
@@ -39,8 +41,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:  # also when run with python3 -I, which leaves the script dir out
     sys.path.insert(0, _HERE)
 
-from dpdp_scan import LIST_KEYS, PARALLEL_MIN_FILES, git_tracked, scan, to_md  # noqa: E402,F401
-from dpdp_scan.cli import main  # noqa: E402
+from privacy_scan import LIST_KEYS, PARALLEL_MIN_FILES, git_tracked, scan, to_md  # noqa: E402,F401
+from privacy_scan.cli import main  # noqa: E402
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main("dpdp"))

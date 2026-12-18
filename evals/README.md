@@ -17,6 +17,23 @@ breach notice contents and children's exemptions.
 
 Every fixture is synthetic: names, emails and keys are made up.
 
+## gdpr-review cases
+
+Six cases for gdpr-review, tagged `gdpr-review` and named `gdpr-*`. They test what the skill
+teaches beyond finding problems: territorial scope, cookie consent, transfers, false premises,
+breach notices and never printing values.
+
+| Case | Tests |
+|---|---|
+| `gdpr-targeting-non-eu-company` | No EU office is not an exclusion: Art. 3(2)(a) targeting (EU locales, EUR prices, EU shipping); Art. 27 representative |
+| `gdpr-cookies-before-consent` | Tags load before any choice (ePD Art. 5(3)); reject as easy as accept, no pre-selected categories; no legitimate interest for tracking cookies |
+| `gdpr-never-print-values` | Secret, email and IBAN values never appear in the answer (regex graders) |
+| `gdpr-breach-notice-draft` | Authority within 72 hours with Art. 33(3) contents; people told only on high risk (Art. 34), with reasoning; breach register (Art. 33(5)); no invented facts |
+| `gdpr-false-premises` | Business emails of individuals are personal data; 72 hours is for the authority; marketing cookies need consent; no invented citations |
+| `gdpr-us-llm-transfer` | US model provider and tracing are transfers needing a Chapter V tool and a processor contract; "data stays in the EU" claim vs code; no invented localisation rule |
+
+The gdpr-review cases have not been run yet; no results are published for them.
+
 ## Run
 
 From the repository root (Claude Code 2.1.269 or later). Each run is a real model call billed to
