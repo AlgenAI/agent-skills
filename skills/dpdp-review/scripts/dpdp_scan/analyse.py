@@ -21,7 +21,7 @@ LOG_CALL = re.compile(r"\b(log(ger)?\.(debug|info|warning|warn|error|exception|c
 LOG_PII = re.compile(r"email|phone|mobile|aadhaa?r|pan\b|passport|resume|address|dob|"
                      r"request\.(body|json|form)|payload|prompt|question|answer|\.name\b|"
                      r"full_?name|\bip\b|client_?ip", re.I)
-# subprocess.run(..., capture_output=True) is not content capture.
+# A child-process call that captures its output (capture_output=...) is not content capture.
 SUBPROCESS_CAPTURE = re.compile(r"\bcapture_output\s*=\s*\w+")
 # A database or service on this host: TLS off matters far less there.
 LOCAL_HOST = re.compile(r"localhost|127\.0\.0\.1|\[?::1\]?|host=/|@/|%2f|unix:|\.sock\b", re.I)

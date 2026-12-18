@@ -198,7 +198,7 @@ What the scanner reports, and the check each section feeds:
 | Personal data by kind (contact, identity numbers, health, employee/HR, customer ids, names, children...) | A1 |
 | Third-party services: LLM, speech, email/SMS, storage, analytics, observability, identity providers, payments, e-sign | G1, M5 |
 | Tracked data files with person-like content (counts only), `.gitignore` exceptions | C6 |
-| Secrets: each env or key file (`id_rsa`, `.pem`, `.p12`, `.pfx`...), whether git tracks it (and, with `--git-history`, whether it is in history), and which secret variables are set (names only) | C1 |
+| Secrets: each env, private-key or certificate file (matched by file name; contents never opened), whether git tracks it (and, with `--git-history`, whether it is in history), and which secret variables are set (names only) | C1 |
 | Config switches: content capture in tracing, retention unset or zero, token validation off, any-tenant sign-in, TLS off, consent or optional-purpose flags defaulting on, one-time tokens in URL query strings | B2, B7, C1, C2, C6, E, M4 |
 | Infrastructure code: log retention under one year, backups off, storage encryption off, destroyable log buckets, databases without deletion protection, secrets in plain environment values, no cloud audit trail; regions in infrastructure vs deploy configuration | C1, C4, C5, G3 |
 | Tables created in the schema that deletion code never names; scheduled jobs | E2, E3 |

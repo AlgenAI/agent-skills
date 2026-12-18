@@ -3,7 +3,23 @@ name: ci
 on:
   push:
     branches: [main]
+    paths:
+      - "skills/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/ci.yml"
   pull_request:
+    paths:
+      - "skills/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+# A newer push to the same branch or pull request cancels the run still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
