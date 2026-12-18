@@ -11,7 +11,7 @@ No change to what the skill checks or how the scanner behaves.
   `--git-history`, and how it is locked down.
 - **Tags** in SKILL.md `metadata`, for directories that list skills by topic.
 - **CI** runs only when the skill, scripts, tests or workflow change, and cancels runs a newer
-  push replaces.
+  push replaces. macOS runs on Python 3.12 only, and a job stops after 10 minutes.
 
 ## 1.2.0, 2026-12-18
 
