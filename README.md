@@ -310,6 +310,7 @@ When you change a scanner pattern, add a test for the noise or miss that prompte
 ## Contributing
 
 Issues and pull requests are welcome: false positives, missed patterns, stacks the scanner does not
-know, and changes in the law with a Gazette reference.
+know, and changes in the law with a Gazette reference. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
 
 Built by [Algen AI](https://algen.ai). MIT licensed.
