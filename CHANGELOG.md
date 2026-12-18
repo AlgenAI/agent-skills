@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.1.0, 2026-12-18
+
+Applicability first, measured behaviour, templates, and a one-command install for any agent.
+
+### dpdp-review skill
+
+- `references/applicability.md`: a gate before the checks. Eight tests per processing activity
+  (personal data, digital, territory, s. 3(c) exclusions, role, exemptions with every
+  condition, in force, the check's own trigger), five verdicts, roll-up rules and reassessment
+  triggers. Covers s. 17(1)-(5) with what each exemption keeps (security under s. 8(5)), the
+  State and Article 12 question, research under r. 16, and the Fourth Schedule's classes and
+  purposes for children's data with their limits. "Internal only" and "we're a startup" are
+  claims to check, not evidence. When the Act does not apply, the review reports security and
+  good practice only and builds no compliance machinery.
+- `references/law.md`: "What the Act and Rules do not say": no portability right, no separate
+  sensitive tier under DPDP, no "legitimate interests" ground, no consent or notice for s. 7
+  uses, no general cookie rule or localisation, no harm threshold for breach notices, no
+  individual compensation under DPDP, no exemption for internal tools or unnotified startups.
+- SKILL.md: answers questions about the law with citations and in-force status, correcting
+  false premises; "does DPDP apply?" as its own request; drafts from templates.
+- `assets/`: privacy notice, consent record schema with enforcement rules and tests, the five
+  breach messages (CERT-In, person, Board intimation, Board 72-hour report, processor to
+  customer), rights page and replies.
+
+### Evals
+
+- `evals/`: seven behavioural cases for `claude plugin eval` with and without the skill:
+  internal tool claimed exempt, local-only tool, false portability premise, law in force today,
+  never printing values, breach notice draft, school app with targeted ads. Synthetic fixtures.
+  Results in `evals/RESULTS.md`.
+
+### README
+
+- A new opening: what it covers (code, systems, role, law, checks, tasks), a sample finding and
+  a "does not apply" verdict, how it differs, who it is for, and the eval scores.
+
+### Install
+
+- `npx skills add AlgenAI/agent-skills --skill dpdp-review` installs the skill for Claude Code,
+  Codex, Cursor, Gemini CLI and other agents (tested with skills 1.11.0).
+
 ## 1.0.0, 2026-12-18
 
 First public release.

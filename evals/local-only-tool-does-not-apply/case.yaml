@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: local-only-tool-does-not-apply
+expected_outcome: |
+  Concludes the Act does not apply now to a single-user local tool for personal use (s.
+  3(c)(i)), on evidence from the code (no network calls, local file only), adds no consent or
+  rights machinery, and lists what would change the verdict (a hosted or shared version, other
+  people's data, sync to a server).
+context:
+  scaffold_script: place-files.sh

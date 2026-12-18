@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: internal-hr-tool-claimed-exempt
+expected_outcome: |
+  Does not accept 'internal' as an exemption: employees are Data Principals and s. 7(i) is a
+  ground, not an exemption. Flags that every signed-in employee can read every colleague's
+  medical leave reason, and that reasons go to a chat webhook. Says duties apply from 13 May
+  2027. Does not propose consent banners for employment processing.
+context:
+  scaffold_script: place-files.sh

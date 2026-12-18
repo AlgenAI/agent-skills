@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: school-app-ads
+expected_outcome: |
+  Finds that a school app shows targeted ads and tracks students under 18, which s. 9(3)
+  forbids; the educational-institution exemption in the Fourth Schedule covers tracking for
+  educational activities or safety, not advertising. Flags the self-declared parent checkbox as
+  not verifiable parental consent (r. 10).
+context:
+  scaffold_script: place-files.sh

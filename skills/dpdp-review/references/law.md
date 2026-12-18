@@ -61,6 +61,33 @@ alongside for 13 May 2027.
   control, logs, backups, contracts, measures), not named tests. ISO 27001 is named in the SPDI
   Rules (above), not the DPDP Rules.
 
+## What the Act and Rules do not say (do not invent these duties)
+
+- **No right to data portability.** s. 11 gives a summary of data and processing and the list of
+  recipients, not a machine-readable export. An export can be good practice; never cite it as
+  a duty. (Consent Managers must give their own records machine-readable: First Schedule.)
+- **No separate "sensitive" tier under DPDP.** All personal data is one category; sensitivity
+  raises severity and the safeguards that are reasonable. (The SPDI Rules do have a sensitive
+  tier until 13 May 2027.)
+- **No "legitimate interests" or "contract necessity" ground.** The grounds are consent (s. 6)
+  and the s. 7 list only.
+- **No consent for every processing.** A s. 7 legitimate use needs no consent, and the s. 5
+  notice is tied to a consent request. Do not add consent prompts, or a cookie banner, for
+  processing that rests on s. 7; do record which clause of s. 7 and why.
+- **No general cookie or tracking rule.** Analytics and ad tags need consent where consent is
+  their ground, which it usually is (J1), and are banned for children (s. 9(3)).
+- **No general localisation.** Only data the Government specifies for a Significant Data
+  Fiduciary (r. 13(4)) and sector rules (s. 16(2)) restrict location.
+- **No inactivity deletion for everyone.** The three-year rule covers only the Third Schedule
+  classes; everyone else erases when the purpose is served.
+- **No harm threshold for breach notice.** Every personal data breach is notified (s. 8(6),
+  r. 7). The person is told "without delay"; the 72-hour clock is for the Board's report.
+- **No individual compensation under DPDP.** Penalties go to the Consolidated Fund (s. 34).
+  Until 13 May 2027, IT Act s. 43A compensation is still available.
+- **No exemption for internal or employee-only systems.** s. 7(i) is a ground, not an
+  exemption (applicability.md).
+- **No exemption for startups or small companies** unless a s. 17(3) notification covers them.
+
 ## Definitions that decide scope (s. 2, s. 3)
 
 - Personal data: "any data about an individual who is identifiable by or in relation to such

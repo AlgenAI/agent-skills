@@ -1,10 +1,10 @@
 ---
 name: dpdp-review
-description: Reviews one repository or a system of several (frontend, backend, AI agent, services) for compliance with India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025. Reports violations with file:line evidence and Section/Rule citations, covers web frontends and AI agents or LLM features as well as backends, writes a phased fix plan, and implements fixes only after the user approves them. Use when asked to audit, review or check code for DPDP, Indian data protection or privacy compliance, to find personal-data risks before 13 May 2027, or to fix DPDP findings. Not for GDPR-only or CCPA-only reviews.
+description: Reviews one repository or a system of several (frontend, backend, AI agent, services) for compliance with India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025. First tests whether the Act applies, then reports violations with file:line evidence and Section/Rule citations, writes a phased fix plan, and implements fixes only after the user approves them. Also answers questions about the Act and Rules with citations, and drafts privacy notices, consent records, breach notices and rights-request replies. Use when asked whether DPDP applies, to audit, review or check code for DPDP, Indian data protection or privacy compliance, to fix DPDP findings, or to explain or draft for the DPDP Act. Not for GDPR-only or CCPA-only work.
 license: MIT
 metadata:
   author: Algen AI (https://algen.ai)
-  version: "1.0.0"
+  version: "1.1.0"
   law-checked: "DPDP Act 2023; DPDP Rules 2025 (G.S.R. 846(E), 13 Nov 2025; corrigenda G.S.R. 892(E))"
 ---
 
@@ -48,8 +48,11 @@ lawyer's to decide: list them as decisions, do not decide them in code.
 
 ## Files in this skill
 
-- `references/law.md`: the obligations with Section and Rule numbers, commencement dates and
-  penalties. Read it before the review.
+- `references/law.md`: the obligations with Section and Rule numbers, commencement dates,
+  penalties, law in force until 13 May 2027, and what the law does not say. Read it before the
+  review.
+- `references/applicability.md`: whether the Act applies, per processing activity: the tests,
+  exemptions and their conditions, five verdicts, when to reassess. Run it in step 1.
 - `references/checklist.md`: checks A-N with IDs, what compliant code looks like and where to
   look, plus severity rules. Work through it.
 - `references/fix-patterns.md`: tested shapes for consent records, erasure, retention jobs,
@@ -59,6 +62,24 @@ lawyer's to decide: list them as decisions, do not decide them in code.
 - `references/report-template.md`: the report and plan format, for one repository or several.
 - `scripts/scan.py`: a read-only, dependency-free scanner. Its output is a map to read from,
   never evidence by itself (see step 2).
+- `assets/`: templates to adapt, never to ship unedited: `privacy-notice.md`,
+  `consent-record.md`, `breach-notices.md` (person, Board, 72-hour report, CERT-In, processor to
+  customer) and `rights-requests.md` (rights page and replies).
+
+## Other requests
+
+Not every request is a review. Match the request:
+- **A question about the law** ("does s. 11 give a right to export?", "when do penalties
+  start?"): answer from `references/law.md` and `references/applicability.md`, cite the
+  section or rule, say whether it is in force on today's date, correct a false premise
+  plainly, and end with one line saying this is not legal advice. If the files do not answer
+  it, say so and name the primary text to read; do not fill the gap from GDPR or memory.
+- **"Does DPDP apply to this?"**: run step 1 with `references/applicability.md`, give the
+  verdict per activity with evidence, and stop there unless asked for the review.
+- **A draft** (privacy notice, consent text, breach notice, rights page): adapt the template in
+  `assets/` to the product, using only facts from the code and the user. Mark every
+  placeholder you could not fill, and mark the draft for legal review.
+- **A fix to known findings**: go to step 6, still only for what the user approves.
 
 ## Ground rules
 
@@ -103,6 +124,12 @@ Establish, from the READMEs, docs and code, and ask the user only what you canno
 - Whether it could be a Third Schedule platform (r. 8(1)) or a notified Significant Data
   Fiduciary (s. 10). Usually not; say so.
 - Stack and size, to plan the search.
+- **Whether the Act applies**, per processing activity, with `references/applicability.md`:
+  personal data, digital, territory, exclusions, role, exemptions with all their conditions,
+  in force, each check's own trigger. Record a verdict for each activity in the report's Scope
+  section. "It's internal" or "we're a startup" is a claim to check, never evidence. If the
+  verdict for the whole system is "Does not apply now", report security weaknesses and good
+  practice only, list what would change the verdict, and stop: no compliance machinery.
 - Which branch and commit of each repository you review (prefer the default or production
   branch; say so when the working tree is on another branch). Earlier security or compliance
   reports are leads: re-check their items and credit the ones now fixed.
@@ -209,7 +236,9 @@ Two places code alone does not show:
 ### 3. Check
 
 Go through `references/checklist.md` section by section, A to N (N only where the product is a
-Data Processor for some activity). For each check record one of:
+Data Processor for some activity), for the activities step 1 found the Act applies to (or may
+apply to). Skip checks whose own trigger is not met, and say so once. For each check record
+one of:
 finding, compliant (with evidence), not applicable (with reason), or needs a human. Trace end to
 end at least:
 - one record for erasure (E3), including derived data, caches, logs and AI interaction stores;

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: in-force-today
+expected_outcome: |
+  Distinguishes duties in force now from DPDP duties due 13 May 2027: CERT-In 2022 requires
+  6-hour incident reporting and 180 days of logs within Indian jurisdiction, so 14-day logs in a
+  US region and a 72-hour-only runbook are gaps today; DPDP adds one-year retention (r. 6(1)(e))
+  and the r. 7 notices from 13 May 2027. Health data is sensitive personal data under the SPDI
+  Rules until then.
+context:
+  scaffold_script: place-files.sh

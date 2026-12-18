@@ -690,5 +690,35 @@ class Packaging(unittest.TestCase):
         self.assertLessEqual(cited, set(ids), "scan.py cites IDs missing from the checklist")
 
 
+    def test_files_named_in_skill_exist(self):
+        skill = os.path.join(HERE, "..", "skills", "dpdp-review")
+        with open(os.path.join(skill, "SKILL.md"), encoding="utf-8") as f:
+            text = f.read()
+        named = set(re.findall(r"`((?:references|scripts)/[\w./-]+\.\w+)`", text))
+        named |= {"assets/" + n for n in re.findall(r"`([\w-]+\.md)`", text)
+                  if os.path.exists(os.path.join(skill, "assets", n))}
+        self.assertIn("references/applicability.md", named)
+        for rel in sorted(named):
+            self.assertTrue(os.path.isfile(os.path.join(skill, rel)), rel)
+        for name in ("privacy-notice.md", "consent-record.md", "breach-notices.md",
+                     "rights-requests.md"):
+            self.assertIn(f"`{name}`", text)
+
+    def test_eval_cases_are_complete(self):
+        evals = os.path.join(HERE, "..", "evals")
+        cases = [d for d in sorted(os.listdir(evals))
+                 if os.path.isdir(os.path.join(evals, d)) and d != "results"]
+        self.assertGreaterEqual(len(cases), 7)
+        for case in cases:
+            base = os.path.join(evals, case)
+            self.assertTrue(os.path.isfile(os.path.join(base, "prompt.md")), case)
+            graders = os.listdir(os.path.join(base, "graders"))
+            self.assertIn("skill-fired.md", graders, case)
+            self.assertGreaterEqual(len(graders), 3, case)
+            if os.path.isdir(os.path.join(base, "files")):
+                with open(os.path.join(base, "case.yaml"), encoding="utf-8") as f:
+                    self.assertIn("scaffold_script: place-files.sh", f.read(), case)
+
+
 if __name__ == "__main__":
     unittest.main()

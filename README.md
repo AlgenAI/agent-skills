@@ -1,17 +1,98 @@
-# Algen agent skills
+# dpdp-review: India's DPDP Act, checked in your code
 
-Free, open skills that let coding agents review a codebase for regulatory compliance, the way a
-careful engineer would: find violations with file-and-line evidence, cite the provision, write a
-fix plan, and change code only after you approve it.
+**A free, open skill that turns Claude Code, Codex, Cursor or any coding agent into a DPDP
+reviewer for real systems: the web app, the API, the AI agent and the infrastructure, read
+together, with file-and-line evidence for every finding, a fix plan, and fixes only when you
+approve them.**
 
-| Skill | Version | What it does |
-|---|---|---|
-| [`dpdp-review`](skills/dpdp-review/SKILL.md) | 1.0.0 | India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025 for one repository or a whole system: personal-data map, checks A-N across backends, web frontends and AI agents, report, phased fix plan, approved fixes. |
+```bash
+npx skills add AlgenAI/agent-skills --skill dpdp-review
+```
 
-Skills follow the open [Agent Skills](https://agentskills.io/specification) format: a folder with
-a `SKILL.md`, reference files and a small script. They work with any agent that reads that format.
+Then ask your agent: *"Does the DPDP Act apply to this repo? Review it."*
+
+Most duties of the Digital Personal Data Protection Act 2023 and DPDP Rules 2025 apply from
+**13 May 2027**, and some of the same controls are required **today** by the IT Act s. 43A,
+the SPDI Rules 2011 and the CERT-In Directions 2022. This skill tells you which is which.
+
+> Engineering aid, not legal advice. It never certifies compliance; it lists the decisions
+> that belong to you and your counsel.
+
+## What it covers
+
+| | |
+|---|---|
+| **Code it reads** | Backends and APIs (Python, JS/TS and others), web frontends (browser storage, tokens, CSP, third-party scripts), AI agents and LLM features (what the model can query, prompts, conversation logs, tracing, embeddings), jobs and schedulers, infrastructure code (Terraform, CloudFormation and other YAML or JSON templates, container task definitions), deploy configuration, git history |
+| **Systems** | One repository, or several reviewed as one system: frontend, API, agent service and shared libraries, with the personal-data flows between them traced end to end |
+| **Your role** | Product companies (Data Fiduciaries) and B2B SaaS vendors (Data Processors), including the tools customers need from a processor: erase one person, customer-set retention, sub-processor lists, breach notice to customers |
+| **The law** | The Act and Rules with commencement dates; whether the Act applies at all, per processing activity (exclusions, exemptions and their conditions, children's data exemptions); what is in force today under the IT Act, SPDI Rules and CERT-In; what the law does **not** require, so agents stop inventing duties |
+| **Checks** | 14 sections, A-N: inventory, notice and consent, security, breach readiness, retention and erasure, rights, processors and transfers, automated decisions, children, tracking, employment, governance, AI agents, processor duties |
+| **Tasks** | Does it apply? → review → report → fix plan → approved fixes. Also cited answers about the law, and drafts of privacy notices, consent records, breach notices and rights replies |
+| **Sectors in its checks and evals** | HR and recruiting, health, education, B2B SaaS and AI products; sector record-keeping laws (tax, labour, RBI, health) are listed as decisions for counsel, with `--patterns` for sector terms |
+
+## What you get
+
+A finding, as the report writes it:
+
+```
+[HIGH] E2 No retention job for rejected candidates (s. 8(7)(a); fix by 13 May 2027)
+Evidence: backend/recruiting/decisions.py:88 `application.status = "rejected"` sets a status;
+nothing in jobs/ or cron deletes or anonymises Candidate, résumé files or AI summaries afterwards.
+Fix: retention setting per purpose (decision D1) + nightly job that erases files and rows and
+writes an erasure record. Work package WP3.
+```
+
+And when the Act does not apply, it says so, with the basis, instead of adding consent banners:
+
+```
+Verdict: does not apply now. A local, single-user budgeting script processed for the user's own
+purposes (s. 3(c)(i)): no network calls, no accounts, data in ~/.budget.json.
+Would change it: a hosted or synced version, or processing other people's data.
+```
+
+Each report also lists what is already compliant, the questions only a human can answer, and
+work packages, each one pull request, with the decisions they need.
+
+## How it differs
+
+- **Applicability first.** "It's internal", "we're a startup" and "the data is public" are
+  checked against the Act, not believed. "Does not apply" is a valid answer.
+- **Whole systems, not single files.** Frontends, AI agents, infrastructure code and the seams
+  between repositories, where the worst gaps usually are.
+- **Today versus 2027.** Gaps under CERT-In (6-hour incident reports, 180-day logs in India)
+  and the SPDI Rules are marked "in force today"; DPDP gaps are dated for 13 May 2027.
+- **A scanner safe to point at code you don't trust.** Standard-library Python, read-only. It
+  runs nothing from the repository (not even git, by default), opens regular files only, and
+  prints counts and names, never secret or personal values. About 2 seconds for a 900-file
+  repository and 7.5 seconds for 29,000 files.
+- **Measured.** Seven behavioural cases, with and without the skill:
+  [0.96 vs 0.88](evals/RESULTS.md). It never scored below the baseline, and it helped most on
+  law in force today, dating each duty, and never repeating personal data from the code.
+- **Checked against the Gazette.** Act, Rules (G.S.R. 846(E)), corrigenda (G.S.R. 892(E)) and
+  commencement (G.S.R. 843(E)), cross-checked with MeitY's explanatory note and EY's January
+  2026 readiness report.
+
+## Who it is for
+
+Developers shipping for Indian users; security and platform teams preparing for 13 May 2027;
+privacy and DPO teams who need evidence from the code, not questionnaires; SaaS vendors whose
+customers ask "how do you support our DPDP duties?"; consultancies running readiness reviews.
+
+`dpdp-review` is the first skill in **Algen agent skills**, free compliance skills for coding
+agents by [Algen AI](https://algen.ai), MIT licensed. More regulations will follow in this
+repository.
 
 ## Install
+
+**Any agent, one command** (Claude Code, Codex, Cursor, Gemini CLI, Windsurf, GitHub Copilot and
+the other agents the [skills CLI](https://github.com/vercel-labs/skills) supports):
+
+```bash
+npx skills add AlgenAI/agent-skills --skill dpdp-review
+```
+
+It asks which agents to install for; add `--agent claude-code` (or another) to skip the question,
+and `-g` to install for all your projects.
 
 **Claude Code (plugin)**
 
@@ -21,7 +102,7 @@ a `SKILL.md`, reference files and a small script. They work with any agent that 
 ```
 
 Then ask "Review this repo for DPDP compliance", or run `/algen-compliance:dpdp-review`.
-Pin a release with `/plugin marketplace add AlgenAI/agent-skills#v1.0.0`.
+Pin a release with `/plugin marketplace add AlgenAI/agent-skills#v1.1.0`.
 
 **Claude Code (skill folder only)**
 
@@ -51,11 +132,14 @@ For DPDP reviews, follow skills/dpdp-review/SKILL.md and its references/.
 
 | Ask | What happens |
 |---|---|
-| "Review this repo for DPDP compliance" | Full review of one repository: map, checks A-N, report, fix plan. Nothing is edited. |
+| "Does the DPDP Act apply to this repo?" | The applicability test per processing activity: verdict, evidence, exemptions and their conditions, what would change it. "It's internal" is checked, not believed. |
+| "Review this repo for DPDP compliance" | Full review of one repository: applicability, map, checks A-N, report, fix plan. Nothing is edited. |
 | "Review these repos together: `web/`, `api/`, `agent/`" | System review: each repository plus the data flows between them, one merged report with a Repo column. Large reviews can be split across subagents. |
 | "Check only the AI assistant" / "only security" | A review limited to some checklist sections (for example M, or C and D). |
 | "Implement WP1 and WP3" | Fixes only the approved work packages, with tests, following the repository's rules. Never commits or pushes unless asked. |
 | "Save the report to `<path>`" | Writes the report there. By default it is returned in the conversation and never written into the reviewed repository. |
+| "Does s. 11 give a right to data portability?" | A cited answer from the skill's law reference, with whether the provision is in force yet; false premises are corrected. |
+| "Draft our breach notices" / "a privacy notice" / "a rights page" | A draft from the templates in `assets/`, filled from the code and your answers, with every unknown left as a marked placeholder for legal review. |
 
 ### Checks (`references/checklist.md`)
 
@@ -147,6 +231,23 @@ logging; security hardening; breach runbook; processor register; children and ag
 identity-provider hardening; removing personal data from source control (including history and
 secret rotation); browser and client side; AI agents and analytics.
 
+### Templates (`assets/`)
+
+Drafts to adapt, each citing the provisions it serves: a privacy notice (s. 5, r. 3, with the
+SPDI Rules notes for today), a consent record schema with the rules the code must enforce and
+tests to write (s. 6), the five breach messages on their clocks (CERT-In 6 hours; person and
+Board without delay; the Board's 72-hour report; processor to customer), and a rights page with
+replies for access, correction, erasure, refusal and nomination.
+
+### Applicability (`references/applicability.md`)
+
+Eight tests per processing activity (personal data, digital, territory, exclusions, role,
+exemptions with every condition, in force, the check's own trigger), five verdicts (applies,
+applies in part, may apply, does not apply now, cannot tell), the Fourth Schedule's limits for
+children's data, and when to reassess. The law reference also lists what the Act and Rules do
+not say: no portability right, no "legitimate interests" ground, no general localisation, no
+harm threshold for breach notices, no exemption for internal tools or unnotified startups.
+
 ### Guarantees
 
 - Read-only during the review; fixes only for approved work packages; no commits or pushes unless
@@ -159,8 +260,8 @@ secret rotation); browser and client side; AI agents and analytics.
 
 ## What a review looks like
 
-1. **Scope**: data principals, fiduciary or processor, children, and for several repositories
-   the flows between them.
+1. **Scope**: data principals, fiduciary or processor, children, whether the Act applies to each
+   activity, and for several repositories the flows between them.
 2. **Map**: the scanner lists leads; the agent reads the code, production configuration and the
    defaults of installed SDKs, and builds the personal-data inventory.
 3. **Check**: every item in the checklist ends as a finding, compliant, not applicable, or a
@@ -201,6 +302,10 @@ standard-library Python, so nothing depends on a shell or on `zip` being install
 [CHANGELOG](CHANGELOG.md) entry, tag `vX.Y.Z`, and attach `dist/dpdp-review.zip`.
 
 When you change a scanner pattern, add a test for the noise or miss that prompted it.
+
+**Behavioural evals** (`evals/`): seven cases scored with and without the skill by
+`claude plugin eval`; see [evals/README.md](evals/README.md) and the measured results in
+[evals/RESULTS.md](evals/RESULTS.md). When you change the skill's guidance, re-run them.
 
 ## Contributing
 
