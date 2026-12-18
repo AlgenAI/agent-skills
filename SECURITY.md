@@ -16,6 +16,11 @@ disclosure date with you.
   scanner run code or start a program, read outside the repository, write anywhere, hang,
   or print a secret or personal-data value; and anything that makes `--git-history` run a
   program the repository configures or reach the network.
+
+  The scanner starts a program in one place only: `scripts/dpdp_scan/gitread.py` runs `git log`
+  when `--git-history` is passed, with hooks, fsmonitor, signature programs, pagers, external
+  diff and network protocols switched off. Without that flag it starts no program. Automated
+  scanners that flag `subprocess` in this skill are pointing at that call.
 - **The skill's instructions** (`SKILL.md`, `references/`, `assets/`), where content in a
   reviewed repository could make an agent following them leak data, change code without
   approval, or act on instructions hidden in that repository.
