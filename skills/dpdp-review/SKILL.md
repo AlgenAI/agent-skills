@@ -4,7 +4,8 @@ description: Reviews one repository or a system of several (frontend, backend, A
 license: MIT
 metadata:
   author: Algen AI (https://algen.ai)
-  version: "1.2.0"
+  version: "1.2.1"
+  tags: "dpdp, privacy, data-protection, compliance, india, security, code-review"
   law-checked: "DPDP Act 2023; DPDP Rules 2025 (G.S.R. 846(E), 13 Nov 2025; corrigenda G.S.R. 892(E))"
 ---
 

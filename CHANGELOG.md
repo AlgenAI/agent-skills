@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.1, 2026-12-18
+
+No change to what the skill checks or how the scanner behaves.
+
+- **Directory scanners:** SKILL.md describes secret files by kind instead of naming key files,
+  and a comment in `analyse.py` no longer looks like a `subprocess` call. Pattern-matching
+  security scanners read both as critical findings.
+- **SECURITY.md** states that the scanner's only child process is `git log`, run only with
+  `--git-history`, and how it is locked down.
+- **Tags** in SKILL.md `metadata`, for directories that list skills by topic.
+- **CI** runs only when the skill, scripts, tests or workflow change, and cancels runs a newer
+  push replaces. macOS runs on Python 3.12 only, and a job stops after 10 minutes.
+
 ## 1.2.0, 2026-12-18
 
 From reviews of real repositories.

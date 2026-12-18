@@ -27,6 +27,7 @@ permissions:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -35,6 +36,9 @@ jobs:
         exclude:
           # ubuntu-latest (26.04) has no Python 3.9 build; test 3.9 on 24.04 instead.
           - os: ubuntu-latest
+            python: "3.9"
+          # macOS runners queue longest and cost most; one macOS job is enough.
+          - os: macos-latest
             python: "3.9"
         include:
           - os: ubuntu-24.04
