@@ -1,18 +1,22 @@
-# Algen AI Compliance Skills
+# Algen AI Skills
 
 [![Release](https://img.shields.io/github/v/release/AlgenAI/agent-skills)](https://github.com/AlgenAI/agent-skills/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Law verified](https://img.shields.io/badge/law%20verified-2026--12--18-green)](#skills)
 
-**Free, open skills for coding agents by [Algen AI](https://algen.ai). They review real
-systems (the web app, the API, the AI agent and the infrastructure, read together) against a
-specific law or standard, with file-and-line evidence for every finding, a fix plan, and fixes
-only when you approve them.**
+**Free, open skills for coding agents by [Algen AI](https://algen.ai).** Each skill is a
+folder of instructions, references and scripts that teaches an agent one job well.
 
 Each skill is a folder that works in Claude Code, Codex, Cursor, Gemini CLI and any other agent
 that reads [Agent Skills](https://agentskills.io). MIT licensed.
 
 ## Skills
+
+### Compliance reviews
+
+They review real systems (the web app, the API, the AI agent and the infrastructure, read
+together) against a specific law or standard, with file-and-line evidence for every finding, a
+fix plan, and fixes only when you approve them.
 
 | Skill | Reviews code against | Version | Law verified | Evals | Details |
 |---|---|---|---|---|---|
@@ -27,7 +31,7 @@ that read Agent Skills. **Reads** any language; the scanner knows Next.js, Expre
 Starlette, Flask, Terraform, CloudFormation, docker compose, Caddy, systemd and common
 LLM agent runtimes, and lists what it does not parse.
 
-More will follow in this repository.
+More skills, compliance reviews and others, will follow in this repository.
 
 > Engineering aids, not legal advice. They never certify compliance; they list the decisions
 > that belong to you and your counsel.
@@ -67,7 +71,7 @@ must be on).
 **Other agents**: copy `skills/<skill>` to the agent's skills folder, or point the agent at it in
 `AGENTS.md`, for example: `For GDPR reviews, follow skills/gdpr-review/SKILL.md and its references/.`
 
-## What these skills cannot verify
+## What the compliance reviews cannot verify
 
 A code review sees code. It cannot see, and the report lists as questions for a human:
 - **Production configuration** that is not in the repository: environment values, console
@@ -83,7 +87,7 @@ A code review sees code. It cannot see, and the report lists as questions for a 
 
 No skill certifies compliance, and no report gives a compliance percentage.
 
-## How every skill works
+## How every compliance review works
 
 1. **Does the law apply?** Per processing activity, with the tests and exemptions from the law
    itself. "It's internal", "we're B2B" or "we're not in the EU" is checked, not believed, and
@@ -97,7 +101,7 @@ No skill certifies compliance, and no report gives a compliance percentage.
 5. **Plan**: work packages, each one pull request, with the decisions the business must make.
 6. **Fix**: only the packages you approve, following the repository's own rules, with tests.
 
-Guarantees, in every skill:
+Guarantees, in every compliance review:
 - Read-only during the review; no commits or pushes unless asked; history rewrites and secret
   rotation are planned with you, never run as part of a fix.
 - Every finding cites a file and line, the provision and a checklist ID; Critical and High

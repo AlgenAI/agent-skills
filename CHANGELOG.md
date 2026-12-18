@@ -40,7 +40,9 @@ Skills: **gdpr-review 1.0.0** (new), **dpdp-review 1.3.0**.
   preflight checks both. Descriptions now lead with the outcome, with wider tags.
 - **Names:** identifiers stay `dpdp-review` and `gdpr-review` permanently; human-readable names
   are "DPDP Compliance Review" and "GDPR Compliance Review" (headings, docs, README), and
-  CONTRIBUTING sets the convention for future skills.
+  CONTRIBUTING sets the naming rules: permanent, descriptive identifiers for every skill, with
+  one pattern per family (`<law>-review` for compliance reviews). The README is the catalogue
+  of all Algen skills, with compliance reviews as the first family.
 
 ### dpdp-review 1.3.0
 
