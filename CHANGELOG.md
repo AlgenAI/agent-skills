@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.2.0, 2026-12-18
+
+From reviews of real repositories.
+
+### Scanner
+
+- **Restructured to grow:** the code is now the `dpdp_scan` package beside `scan.py` (same
+  command, same output). Each framework or platform is a detector module in
+  `dpdp_scan/detectors/`, registered in one list. `--list-detectors` shows them. A detector
+  that fails on a file is reported under "Scanner errors" and the scan carries on.
+- **Next.js:** App Router route handlers, Pages API routes, Server Actions, and the middleware
+  or `proxy` file with its matcher.
+- **Scheduled work:** systemd timers, crontab files, worker loops, storage lifecycle rules
+  (noting that expiry counts from upload) and HTTP-triggered job routes.
+- **Missing logging is a lead:** no CloudTrail, no log group, a Caddyfile without `log`,
+  compose services without `logging:`.
+- **Fewer false positives:**
+  - `subprocess` `capture_output`;
+  - subscription flags that are not about marketing;
+  - constant `dangerouslySetInnerHTML`;
+  - a Content-Security-Policy on one response mistaken for the app's (now marked);
+  - TLS off for a database on the same host;
+  - redaction code that imports its patterns.
+- **Untracked files:** files git does not track are grouped, and their leads tagged
+  `[not in git]`.
+- **Real or synthetic data:**
+  - reserved domains (`example.*`, `*.test`) and placeholder phone numbers are not counted;
+  - data files that pair names with consumer-domain addresses are marked "looks real".
+- **Deletion coverage:**
+  - follows `ON DELETE CASCADE`;
+  - leaves out tables with no personal columns;
+  - notes the tables an agent framework creates at run time.
+- **New services and leads:**
+  - AI governance services (Traccia, typesafe.ai) and fonts loaded by CSS `@import`;
+  - audit middleware that reads request bodies;
+  - `agent.yaml` with housekeeping off or missing.
+
+### Skill
+
+- `references/stacks/`: notes for Next.js, Python web frameworks, infrastructure code and
+  agent runtimes. Each covers where auth lives, where data hides, and what the scanner misses.
+  The Check step reads them first.
+- **Checklist:**
+  - C2: two patterns that recur, tokens of two kinds signed with one key, and shared default
+    passwords;
+  - M4: check the installed SDK against the lockfile first;
+  - severity rules for missing rights channels, breach runbooks, and notice under s. 7(a);
+  - B1: email intake's first reply as the notice channel;
+  - B11 (new): transactional messages carry no marketing;
+  - K3: referred applicants;
+  - E2: lifecycle expiry timing;
+  - E4: withdrawing an application;
+  - M2: when small groups matter, and re-identification through timestamps;
+  - M3: three leaks from AI stores.
+- **law.md:**
+  - the SPDI Rules' r. 3 list of sensitive data and the r. 5(3) collection items;
+  - Aadhaar Act s. 29, its regulations, and Puttaswamy.
+- `CONTRIBUTING.md`: how to add a framework, platform or service.
+
 ## 1.1.0, 2026-12-18
 
 Applicability first, measured behaviour, templates, and a one-command install for any agent.

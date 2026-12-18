@@ -4,7 +4,7 @@ description: Reviews one repository or a system of several (frontend, backend, A
 license: MIT
 metadata:
   author: Algen AI (https://algen.ai)
-  version: "1.1.0"
+  version: "1.2.0"
   law-checked: "DPDP Act 2023; DPDP Rules 2025 (G.S.R. 846(E), 13 Nov 2025; corrigenda G.S.R. 892(E))"
 ---
 
@@ -60,8 +60,12 @@ lawyer's to decide: list them as decisions, do not decide them in code.
   browser storage, AI features, Indian identifier patterns and processor tools. Read before
   planning fixes.
 - `references/report-template.md`: the report and plan format, for one repository or several.
-- `scripts/scan.py`: a read-only, dependency-free scanner. Its output is a map to read from,
-  never evidence by itself (see step 2).
+- `references/stacks/README.md`: notes per framework or platform (Next.js, Python web
+  frameworks, infrastructure code, agent runtimes): where auth lives, where data hides, what the
+  scanner misses. Read the note for each stack the scan finds.
+- `scripts/scan.py`: a read-only, dependency-free scanner (its code is the `dpdp_scan` package
+  beside it, with one detector per framework). Its output is a map to read from, never evidence
+  by itself (see step 2).
 - `assets/`: templates to adapt, never to ship unedited: `privacy-notice.md`,
   `consent-record.md`, `breach-notices.md` (person, Board, 72-hour report, CERT-In, processor to
   customer) and `rights-requests.md` (rights page and replies).
@@ -235,7 +239,9 @@ Two places code alone does not show:
 
 ### 3. Check
 
-Go through `references/checklist.md` section by section, A to N (N only where the product is a
+First read the stack note in `references/stacks/` for each framework or platform the scan
+found (the README lists them); a stack with no note gets the checklist alone, and you say so.
+Then go through `references/checklist.md` section by section, A to N (N only where the product is a
 Data Processor for some activity), for the activities step 1 found the Act applies to (or may
 apply to). Skip checks whose own trigger is not met, and say so once. For each check record
 one of:

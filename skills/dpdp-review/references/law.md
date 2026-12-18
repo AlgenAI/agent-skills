@@ -24,15 +24,35 @@ State the date in every report. Before 13 May 2027 a DPDP gap is "must be fixed 
 
 - **IT Act 2000 s. 43A and the SPDI Rules 2011** (IT (Reasonable Security Practices and
   Procedures and Sensitive Personal Data or Information) Rules, 2011). DPDP s. 44(2) omits s. 43A
-  only from 13 May 2027, so until then a body corporate handling "sensitive personal data"
-  (passwords, financial details such as bank, card or payment data, health, sexual orientation,
-  medical records, biometrics) must: publish a privacy policy (r. 4), take written consent before
-  collecting it (r. 5(1)), collect only what the purpose needs and keep it no longer (r. 5(2),
-  5(4)), let people review and correct it (r. 5(6)), name a grievance officer and resolve
-  grievances within one month (r. 5(9)), get consent before disclosing it (r. 6), and keep
-  "reasonable security practices", such as IS/ISO/IEC 27001 or an approved code (r. 8).
-  Negligence causing wrongful loss means compensation (s. 43A). Aadhaar numbers also fall under
-  the Aadhaar Act 2016 and its regulations (masking, no storage of core biometrics).
+  only from 13 May 2027, so until then a body corporate handling "sensitive personal data or
+  information" must: publish a privacy policy (r. 4), take written consent before collecting it
+  (r. 5(1)), collect only what the purpose needs and keep it no longer (r. 5(2), 5(4)), tell the
+  person at collection the r. 5(3) items, let people review and correct it (r. 5(6)), name a
+  grievance officer and resolve grievances within one month (r. 5(9)), get consent before
+  disclosing it (r. 6), and keep "reasonable security practices", such as IS/ISO/IEC 27001 or
+  an approved code (r. 8). Negligence causing wrongful loss means compensation (s. 43A).
+  - What triggers them (r. 3): passwords; financial information such as bank account, credit
+    or debit card or other payment instrument details; physical, physiological and mental
+    health; sexual orientation; medical records and history; biometric information; and any
+    detail relating to these given to the body corporate for a service, or received by it under
+    a lawful contract. Information freely available in the public domain or under the RTI Act
+    is not sensitive. Names, emails, phone numbers, addresses, PAN and Aadhaar numbers alone are
+    not on the list. In code, the trigger is usually a password column or hash, bank or salary
+    account details, card or UPI data, health or medical fields, and fingerprint or face data.
+  - r. 5(3), at direct collection: reasonable steps so the person knows that the information
+    is being collected, the purpose, the intended recipients, and the name and address of the
+    agency collecting it and of the agency that will keep it.
+- **Aadhaar** numbers fall under the Aadhaar (Targeted Delivery of Financial and Other
+  Subsidies, Benefits and Services) Act 2016, today and after 13 May 2027. Section 29 bars
+  sharing core biometric information and limits sharing and publishing other identity
+  information; the Aadhaar (Sharing of Information) Regulations 2016 require records holding
+  Aadhaar numbers not to be made public unless the numbers are redacted or blacked out; entities
+  that authenticate with UIDAI keep numbers in an Aadhaar Data Vault (UIDAI circular, 2017) under
+  the Aadhaar (Data Security) Regulations 2016. Since Puttaswamy (2018) a private employer or
+  service cannot make Aadhaar mandatory unless a law allows it; offer other documents or
+  offline verification, and keep a masked copy (last four digits) where a copy is needed. Check
+  the current text of the regulation and circular at uidai.gov.in before quoting it to a
+  client.
 - **CERT-In Directions of 28 Apr 2022** (IT Act s. 70B(6)), in force now and not replaced by
   DPDP: report listed cyber incidents (including data breaches and unauthorised access) to
   CERT-In within 6 hours of noticing them; keep ICT system logs for a rolling 180 days within

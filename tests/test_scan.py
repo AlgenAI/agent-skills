@@ -397,7 +397,7 @@ class Git(RepoCase):
         write(self.root, "tests/fixtures/roster.xml",
               '<Roster><Duty StaffID="1"/><Duty StaffID="2"/></Roster>\n')
         write(self.root, "data/contacts.csv",
-              "email,phone\nreal.person@acme-corp.in,9876543210\nsample@example.com,\n")
+              "email,phone\nreal.person@acme-corp.in,9123456780\nsample@example.com,\n")
         write(self.root, "package.json", '{"name": "x", "author": "a@acme-corp.in"}')
         write(self.root, ".gitignore", "data/\n!data/contacts.csv\n")
         write(self.root, ".env", "API_SECRET_KEY=s3cr3t-value\nEMPTY_TOKEN=\nDEBUG=1\n")
@@ -651,6 +651,204 @@ class ScannerFixes(RepoCase):
         self.assertEqual(serial, parallel)
 
 
+
+class Release120(RepoCase):
+    """Leads and noise reported from reviews of real repositories (1.2.0)."""
+
+    def test_next_app_router_routes_and_proxy(self):
+        write(self.root, "web/src/app/api/candidates/[id]/route.ts",
+              "import { NextResponse } from 'next/server'\n"
+              "export async function GET(req: Request) { return NextResponse.json({}) }\n"
+              "export const DELETE = async () => NextResponse.json({})\n")
+        write(self.root, "web/src/app/(admin)/api/reports/route.ts",
+              "import { auth } from '@/auth'\n"
+              "export async function GET() { const s = await auth(); "
+              "if (!s) return new Response('no', { status: 401 }) }\n")
+        write(self.root, "web/pages/api/legacy.ts", "export default function handler(req, res) {}\n")
+        write(self.root, "web/src/proxy.ts",
+              "import { NextResponse, NextRequest } from 'next/server'\n"
+              "export function proxy(req: NextRequest) { return NextResponse.next() }\n"
+              "export const config = { matcher: ['/admin/:path*'] }\n")
+        r = self.run_scan()
+        unauth = "\n".join(r["routes_no_auth"])
+        self.assertIn("route.ts:2 GET /api/candidates/[id]", unauth)
+        self.assertIn("route.ts:3 DELETE /api/candidates/[id]", unauth)
+        self.assertIn("pages/api/legacy.ts:1 ALL /api/legacy", unauth)
+        self.assertNotIn("/api/reports", unauth)
+        self.assertEqual(r["routes_total"], 4)
+        mw = "\n".join(r["auth_middleware"])
+        self.assertIn("web/src/proxy.ts Next.js proxy (matcher: ['/admin/:path*']; "
+                      "no session or token check seen)", mw)
+
+    def test_next_server_actions(self):
+        write(self.root, "web/app/actions.ts",
+              "'use server'\n"
+              "export async function updateProfile(data: FormData) { await db.save(data) }\n"
+              "export const deleteMe = async () => {}\n")
+        write(self.root, "web/app/admin/actions.ts",
+              "\"use server\"\nimport { auth } from '@/auth'\n"
+              "export async function purge() { const s = await auth(); if (!s) throw 1 }\n")
+        write(self.root, "web/app/page.tsx",
+              "export default function Page() {\n"
+              "  async function save(fd: FormData) {\n"
+              "    'use server'\n    await db.save(fd)\n  }\n  return null\n}\n")
+        r = self.run_scan()
+        unauth = "\n".join(r["routes_no_auth"])
+        self.assertIn("web/app/actions.ts:2 ACTION updateProfile", unauth)
+        self.assertIn("web/app/actions.ts:3 ACTION deleteMe", unauth)
+        self.assertIn("web/app/page.tsx:3 ACTION save", unauth)
+        self.assertNotIn("purge", unauth)
+        self.assertEqual(r["routes_total"], 4)
+
+    def test_more_scheduled_work(self):
+        write(self.root, "deploy/purge.timer", "[Timer]\nOnCalendar=*-*-* 02:00:00\n")
+        write(self.root, "deploy/crontab", "# m h\n15 3 * * * /app/bin/purge\n")
+        write(self.root, "app/worker.py",
+              "import time\ndef run():\n    while True:\n        step()\n        time.sleep(5)\n")
+        write(self.root, "infra/s3.tf",
+              'resource "aws_s3_bucket_lifecycle_configuration" "r" {\n'
+              '  rule {\n    expiration {\n      days = 90\n    }\n  }\n}\n')
+        write(self.root, "web/app/api/cron/purge/route.ts",
+              "export async function POST() {}\n")
+        jobs = "\n".join(self.run_scan()["scheduled_jobs"])
+        self.assertIn("deploy/purge.timer (systemd timer: *-*-* 02:00:00)", jobs)
+        self.assertIn("deploy/crontab:2 (crontab entry)", jobs)
+        self.assertIn("app/worker.py:3 (worker loop with a sleep", jobs)
+        self.assertIn("infra/s3.tf:1 (storage lifecycle rule: expiry counts from upload", jobs)
+        self.assertIn("POST /api/cron/purge (HTTP-triggered job route", jobs)
+
+    def test_missing_logging_is_a_lead(self):
+        write(self.root, "infra/main.tf", 'provider "aws" {\n  region = "ap-south-1"\n}\n')
+        write(self.root, "deploy/Caddyfile", "example.test {\n  reverse_proxy app:8000\n}\n")
+        write(self.root, "docker-compose.yml", "services:\n  app:\n    image: x\n")
+        risks = "\n".join(self.run_scan()["iac_risks"])
+        self.assertIn("no cloud audit trail", risks)
+        self.assertIn("no log group defined", risks)
+        self.assertIn("deploy/Caddyfile: no log directive", risks)
+        self.assertIn("docker-compose.yml: no logging: block", risks)
+
+    def test_logging_present_is_not_a_lead(self):
+        write(self.root, "deploy/Caddyfile", "example.test {\n  log\n  reverse_proxy app\n}\n")
+        write(self.root, "docker-compose.yml",
+              "services:\n  app:\n    image: x\n    logging:\n      driver: awslogs\n")
+        risks = "\n".join(self.run_scan()["iac_risks"])
+        self.assertNotIn("Caddyfile", risks)
+        self.assertNotIn("docker-compose", risks)
+
+    def test_false_positives_reported_from_real_reviews(self):
+        write(self.root, "app/tools.py",
+              "subprocess.run(cmd, capture_output=True, check=True)\n"
+              "claude_subscription_enabled = Column(Boolean, default=True)\n"
+              "DATABASE_URL = 'postgresql://app@localhost/app?sslmode=disable'\n")
+        write(self.root, "web/Seo.tsx",
+              "<script dangerouslySetInnerHTML={{ __html: JSON_LD_SNIPPET }} />\n"
+              "<div dangerouslySetInnerHTML={{ __html: \"<b>Hi</b>\" }} />\n"
+              "<div dangerouslySetInnerHTML={{ __html: post.body }} />\n")
+        write(self.root, "web/next.config.js", "module.exports = {}\n")
+        write(self.root, "web/app/api/file/route.ts",
+              "export async function GET() { return new Response(b, { headers: "
+              "{ 'Content-Security-Policy': \"default-src 'none'\" } }) }\n")
+        r = self.run_scan()
+        risks = "\n".join(r["config_risks"])
+        self.assertNotIn("content capture", risks)
+        self.assertNotIn("consent", risks)
+        self.assertNotIn("TLS", risks)
+        self.assertEqual(r["xss_sinks"], ["web/Seo.tsx:3"])
+        self.assertIn("[one route or response only", " ".join(r["csp_found"]))
+        self.assertIn("no app-wide policy found", scan.to_md(r))
+
+    def test_real_consent_and_tls_leads_remain(self):
+        write(self.root, "app/models.py",
+              "marketing_emails_enabled = Column(Boolean, default=True)\n"
+              "url = 'postgresql://app@db.prod.internal/app?sslmode=disable'\n")
+        risks = "\n".join(self.run_scan()["config_risks"])
+        self.assertIn("consent or optional-purpose flag defaults to on", risks)
+        self.assertIn("TLS verification or database TLS turned off", risks)
+
+    def test_redaction_patterns_imported_from_own_module(self):
+        write(self.root, "app/redaction.py",
+              "import re\nfrom app.patterns import AADHAAR_RE, PAN_RE, PHONE_RE\n"
+              "EMAIL = re.compile(r'[\\w.]+@[\\w.]+')\n")
+        write(self.root, "app/masking.py",
+              "import re\nfrom tools import redact_pii\nX = re.compile(r'\\d+')\n")
+        cov = "\n".join(self.run_scan()["redaction_coverage"])
+        self.assertNotIn("redaction.py", cov)
+        self.assertIn("app/masking.py: uses imported redact_pii; check that it covers", cov)
+
+    @unittest.skipUnless(HAS_GIT, "git not installed")
+    def test_untracked_files_are_labelled(self):
+        write(self.root, ".gitignore", "output/\n")
+        write(self.root, "app/a.py", "logger.info(user.email)\n")
+        git_init(self.root)
+        write(self.root, "output/run1/b.py", "logger.info(user.email)\n")
+        r = self.run_scan(use_git=True)
+        self.assertEqual(r["untracked_scanned"], ["output/run1/ (1 files)"])
+        logs = r["logs_with_pii"]
+        self.assertIn("app/a.py:1", logs)
+        self.assertIn("output/run1/b.py:1 [not in git: a local or generated file]", logs)
+
+    @unittest.skipUnless(HAS_GIT, "git not installed")
+    def test_real_and_synthetic_data_files(self):
+        write(self.root, "data/fixture.csv",
+              "name,email\nTest User,test.user@example.com\nA B,a@b.test\n")
+        write(self.root, "data/export.csv",
+              "name,email\nAsha Rao,asha.rao.fake@gmail.com\n")
+        git_init(self.root)
+        tracked = "\n".join(self.run_scan(use_git=True)["tracked_data"])
+        self.assertIn("data/fixture.csv", tracked)
+        self.assertIn("looks synthetic: 2 addresses at reserved domains", tracked)
+        self.assertIn("LOOKS REAL: 1 records pair a name with a consumer-domain email", tracked)
+
+    def test_deletion_coverage_follows_cascades_and_skips_impersonal_tables(self):
+        write(self.root, "app/models.py",
+              "class Candidate(Base):\n"
+              "    __tablename__ = 'candidates'\n"
+              "    email = Column(String)\n"
+              "class Note(Base):\n"
+              "    __tablename__ = 'notes'\n"
+              "    candidate_id = Column(ForeignKey('candidates.id', ondelete='CASCADE'))\n"
+              "class Score(Base):\n"
+              "    __tablename__ = 'scores'\n"
+              "    candidate_id = Column(ForeignKey('candidates.id', ondelete='SET NULL'))\n"
+              "class Setting(Base):\n"
+              "    __tablename__ = 'settings'\n"
+              "    key = Column(String)\n"
+              "    value = Column(String)\n")
+        write(self.root, "app/erasure.py",
+              "def erase(db, cid):\n"
+              "    db.execute(delete(Candidate).where(Candidate.id == cid))\n"
+              "    purge_files(cid)\n    db.delete(x)\n")
+        write(self.root, "app/llm.py", "import anthropic\n")
+        missing = "\n".join(self.run_scan()["tables_not_in_deletion"])
+        self.assertNotIn("candidates", missing)
+        self.assertNotIn("notes (", missing)
+        self.assertIn("scores (defined at app/models.py:8)", missing)
+        self.assertNotIn("settings (", missing)
+        self.assertIn("plus 1 tables with no personal-looking columns", missing)
+        self.assertIn("agent framework or library creates at run time", missing)
+
+    def test_new_services_and_leads(self):
+        write(self.root, "web/styles/globals.css",
+              "@import url('https://fonts.googleapis.com/css2?family=Inter');\n")
+        write(self.root, "app/gov.py", "import traccia\n")
+        write(self.root, "app/middleware/audit.py",
+              "async def audit(request, call_next):\n"
+              "    body = await request.body()\n"
+              "    audit_log.write(body)\n")
+        write(self.root, "backend/agent.yaml", "agents:\n  ask:\n    model: x\n")
+        write(self.root, "other/agent.yaml",
+              "agents: {}\nmaintenance:\n  enabled: false\n")
+        r = self.run_scan()
+        self.assertIn("web/styles/globals.css:1 css @import from fonts.googleapis.com",
+                      r["external_resources"])
+        self.assertIn("ai_governance", r["third_parties"])
+        self.assertIn("captcha_fonts", r["third_parties"])
+        self.assertEqual(r["audit_bodies"], ["app/middleware/audit.py:2"])
+        risks = "\n".join(r["config_risks"])
+        self.assertIn("backend/agent.yaml: no maintenance: block", risks)
+        self.assertIn("other/agent.yaml:2 agent runtime housekeeping turned off", risks)
+
+
 class Packaging(unittest.TestCase):
     def test_build_is_reproducible_and_checks(self):
         sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
@@ -685,10 +883,46 @@ class Packaging(unittest.TestCase):
             text = f.read()
         ids = re.findall(r"^- ([A-N]\d+) ", text, re.M)
         self.assertEqual(len(ids), len(set(ids)), "duplicate checklist IDs")
-        with open(SCRIPT, encoding="utf-8") as f:
-            cited = set(re.findall(r"\b([A-N]\d)\b", f.read()))
-        self.assertLessEqual(cited, set(ids), "scan.py cites IDs missing from the checklist")
+        cited = set()
+        for dirpath, _, names in os.walk(os.path.dirname(SCRIPT)):
+            for name in names:
+                if name.endswith(".py"):
+                    with open(os.path.join(dirpath, name), encoding="utf-8") as f:
+                        cited |= set(re.findall(r"\b([A-N]\d)\b", f.read()))
+        self.assertGreater(len(cited), 20)
+        self.assertLessEqual(cited, set(ids), "the scanner cites IDs missing from the checklist")
 
+
+    def test_stack_notes_are_listed_and_complete(self):
+        stacks = os.path.join(HERE, "..", "skills", "dpdp-review", "references", "stacks")
+        with open(os.path.join(stacks, "README.md"), encoding="utf-8") as f:
+            listed = set(re.findall(r"`([\w-]+\.md)`", f.read()))
+        on_disk = {n for n in os.listdir(stacks) if n.endswith(".md") and n != "README.md"}
+        self.assertEqual(listed, on_disk)
+        for name in on_disk:
+            with open(os.path.join(stacks, name), encoding="utf-8") as f:
+                text = f.read()
+            for heading in ("## Where authentication lives", "## Where personal data hides",
+                            "## What the scanner sees, and misses", "## Fix shapes"):
+                self.assertIn(heading, text, name)
+
+    def test_detector_registry_is_consistent(self):
+        from dpdp_scan.analyse import CORE_LISTS
+        from dpdp_scan.detectors import REGISTRY
+        from dpdp_scan.report import CORE_SECTIONS
+        names = [d.name for d in REGISTRY]
+        self.assertEqual(len(names), len(set(names)))
+        orders = [o for o, _, _ in CORE_SECTIONS] + [o for d in REGISTRY for o, _, _ in d.sections]
+        self.assertEqual(len(orders), len(set(orders)), "two sections share an order number")
+        for d in REGISTRY:
+            for _, _, key in d.sections:
+                self.assertIn(key, d.lists + CORE_LISTS, f"{d.name} reports a key it never fills")
+
+    def test_list_detectors(self):
+        out = subprocess.run([sys.executable, SCRIPT, "--list-detectors"], capture_output=True,
+                             text=True, check=True).stdout
+        self.assertIn("nextjs: Next.js", out)
+        self.assertIn("infrastructure:", out)
 
     def test_files_named_in_skill_exist(self):
         skill = os.path.join(HERE, "..", "skills", "dpdp-review")

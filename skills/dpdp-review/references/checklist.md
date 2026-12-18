@@ -39,6 +39,20 @@ Rules on top of the guide:
 - For data a Data Processor holds for customers, "erasure only by deleting the whole account,
   workspace or tenant" counts as no erasure path for the people in that data (High), because
   the customer cannot act on one person's request.
+- Rights: no channel at all (nowhere published to send a request, F1) is High, because no
+  right can be exercised. A channel exists but a right is answered only by manual work (an
+  engineer runs queries) is Medium. A right that cannot be met even manually (data that cannot
+  be found by person, E3) takes the severity of that gap.
+- Breach readiness: a missing runbook (D3, a document) is Medium when the system can already
+  find who was affected (D2) and message them; it is High when it cannot, and Critical when it
+  cannot and the data is sensitive. The CERT-In 6-hour report is in force today, so a team with
+  no way to report within 6 hours is "in breach today" whatever the DPDP rating.
+- Notice for s. 7(a) processing (data the person volunteered for a stated purpose, such as an
+  application): s. 5 notice duties attach to consent, not to s. 7, so a missing notice is not
+  itself a s. 5 breach. But s. 7(a) needs the purpose to be specified and clear to the person;
+  if nothing tells them, rate it Medium as "purpose not specified (s. 7(a))", High when the data
+  is used beyond what they would expect (other roles, a talent pool, AI profiling), and note the
+  SPDI r. 5(3) duties that apply today to sensitive data (law.md).
 
 ## A. Inventory and roles (s. 2, 3, 8(1))
 
@@ -61,7 +75,10 @@ Rules on top of the guide:
 - B1 Notice at collection. Every form, upload, import or API that collects personal data shows,
   before or with the request, an itemised list of data, purposes, how to withdraw, how to exercise
   rights, how to complain to the Board, and a contact (r. 3, s. 6(3)). Look at public pages, sign
-  up, apply, onboarding, mobile screens, email intake.
+  up, apply, onboarding, mobile screens, email intake. Where people send data by email first
+  (applying to a careers address), nothing can precede the data, so the first automatic reply
+  is the notice channel: it should carry the purpose, the notice link and the rights contact,
+  and processing beyond acknowledging receipt (AI reading, sharing) should follow it.
 - B2 Affirmative, specific consent. Profiling, personalisation and recommendations built from a
   person's behaviour are a purpose of their own: they need their own ground and notice line,
   not the one for the core service. Unticked checkbox or explicit action per purpose; optional
@@ -101,6 +118,11 @@ Rules on top of the guide:
   say "personal data is redacted by default", "encrypted end to end", "we keep only what we
   need" or "data stays in India", compare each with the product's actual defaults and with the
   deployed configuration. Customers choose their own safeguards on the strength of these claims.
+- B11 Transactional messages stay transactional. A promotional line added to an interview
+  invitation, receipt or account email turns that part into marketing, which needs the
+  person's marketing consent and an opt-out. Keep transactional templates free of promotion, or
+  add it only for people whose marketing consent is recorded (B3). Breach and rights messages
+  never carry promotion.
 
 ## C. Security safeguards (s. 8(5), r. 6), highest penalty
 
@@ -125,6 +147,12 @@ Rules on top of the guide:
   for unauthenticated forms that update an existing record found by email or phone (anyone can
   overwrite someone else's data, and the reply reveals that the person exists).
   Role-based access in admin screens; least privilege for service accounts and DB users.
+  Two patterns that recur: two kinds of session or token (staff and candidate, admin and user,
+  a magic link and a login) signed with the same key, where a handler checks the signature but
+  not the token's type or role, so one kind opens the other's endpoints (check every verifier
+  checks the type claim, or use separate keys); and a shared default password, seeded or
+  documented, with guessable usernames (email, employee code), which is unauthorised access
+  waiting to happen (force a change at first sign-in, or use one-time invitation links).
   Single sign-on and external identity providers: the token's issuer, audience and tenant are
   validated (no "common" or multi-tenant default, no `verify_iss`/`verify_aud` turned off),
   required settings fail closed at start-up, and accounts created on first sign-in get no data
@@ -231,7 +259,10 @@ Rules on top of the guide:
   period). Data that never gets deleted is the most common finding. List the scheduled jobs
   (cron, task schedulers, cloud schedules) and check which of them erase anything; check that a
   customer-facing retention setting can make retention shorter, not only that a plan or default
-  can make it longer.
+  can make it longer. A storage lifecycle rule (S3 expiration and similar) counts from upload or
+  last change, not from the decision that ends the purpose: a 90-day rule deletes an active
+  case's file on day 90 and keeps a closed one only by chance. Tag objects when the decision is
+  made and expire on the tag, or erase from the job that handles the decision.
 - E3 Erasure is complete. Deleting a person removes or anonymises rows in every table, files in
   object storage, search indexes, caches, derived data (embeddings, scores, AI summaries), queued
   emails, and data at processors (s. 8(7)(b)). Soft-delete flags alone are not erasure. Caches
@@ -261,7 +292,12 @@ Rules on top of the guide:
   - Re-created accounts: check whether the identity key is a random id or the email; list every
     table with an email column; search sign-up, invitation and single-sign-on code for lookups by
     email. Anything found by email is inherited by a new account with the same address.
-- E4 Erasure on withdrawal or request triggers the same path.
+- E4 Erasure on withdrawal or request triggers the same path. Withdrawing an application (or
+  cancelling an order, closing an account) ends that purpose: with consent as the ground it is a
+  withdrawal of consent (s. 6(4)); with s. 7(a) the purpose has ended. Either way the E2 clock
+  starts, and processing for that purpose stops (s. 6(6)). An explicit "delete my data" is an
+  erasure request under s. 12(3) and is handled as one, with its own reply, even when the
+  application stays open.
 - E5 Exceptions resolved in code. Legal holds, statutory records (tax, PF, labour), and the r. 8(3)
   one-year log store are kept, separated and access-restricted, then erased. Deleting an account
   or organisation that deletes invoices, tax and payment records at once fails this as surely as
@@ -364,7 +400,10 @@ Medium finding.
   read it, and set a retention period.
 - K3 Candidates are not yet employees: their data rests on consent or s. 7(a) for the role they
   applied to. Keeping them in a talent pool, matching them to other roles, sharing with agencies,
-  or importing old CVs needs a notice and a ground.
+  or importing old CVs needs a notice and a ground. Referred applicants (an employee, agency or
+  campus partner submits the résumé) never gave their data themselves, so s. 7(a) does not
+  cover them: send a notice and ask for consent at first contact, hold AI reading and sharing
+  until they respond, and erase after a set period if they do not (B9).
 - K4 Exit: employee records kept for statutory periods are separated from data that should be
   erased at exit (photos, emergency contacts, family details after benefits end).
 - K5 Rights scope for staff: access, correction and erasure (s. 11-12) do not attach to pure
@@ -405,7 +444,12 @@ data, whether the model is hosted or runs locally.
   people are filtered by the asker's permissions.
 - M2 Aggregates that identify. Counts, sums and averages over small groups (one person in a
   team, a site or a grade) reveal individual data such as sick leave or pay: suppress groups
-  below a minimum size the fiduciary decides.
+  below a minimum size the fiduciary decides. This matters only for readers who cannot already
+  open the rows: an HR administrator who can read every record learns nothing new from a
+  count, while a manager's dashboard or an AI answer to someone with narrower row access does.
+  "Anonymous" answers (surveys, exit interviews, feedback) can be re-linked to people through
+  shared exact timestamps, sequence numbers or a small group: store them without exact times or
+  user-linked identifiers, or treat them as personal data.
 - M3 AI interaction logs. Questions, answers, feedback, failure logs and conversation history
   are personal data of the asker and of anyone named in them. They have a stated purpose, a
   retention period, and an erasure path (E3). Reusing them to train or evaluate models is a new
@@ -413,11 +457,18 @@ data, whether the model is hosted or runs locally.
   The stores below the conversation (runs, steps, tool executions and their results, approvals,
   memory) hold the same content: delete and retention must reach them (E3), and the agent
   framework's housekeeping must be switched on. Problem reports or support bundles copied out "so
-  they survive deletion" need their own retention and erasure.
+  they survive deletion" need their own retention and erasure. Three leaks recur: redaction that
+  keeps the raw text or a reversible map so masked values can be restored (the map is personal
+  data with the same retention and erasure); conversation titles made from the first line of
+  the first question (personal data copied into lists, logs and traces); and deleting a
+  conversation without deleting its runs, steps and tool results in the framework's own tables.
 - M4 Tracing and observability. Agent and LLM tracing (spans, prompt and completion capture,
   user ids on spans, conversation titles) sends content to a processor. Check the setting in
   production configuration and deploy templates, not only in examples, and check the defaults
-  of the installed SDK, which may export identifiers even when "content" is off. When the product
+  of the installed SDK, which may export identifiers even when "content" is off. First check
+  that the installed SDK is the version the lockfile pins: a stale local virtual environment can
+  hold an older major version with different defaults. Read the defaults of the pinned version
+  (its package source or changelog), not of whatever happens to be installed. When the product
   itself is a processor, its own AI feature's telemetry can copy customer data into the vendor's
   own account: that copy escapes the customer's deletion and is a purpose of the vendor's (N7).
 - M5 Model providers. If configuration can switch a feature to a hosted model, production

@@ -102,7 +102,7 @@ and `-g` to install for all your projects.
 ```
 
 Then ask "Review this repo for DPDP compliance", or run `/algen-compliance:dpdp-review`.
-Pin a release with `/plugin marketplace add AlgenAI/agent-skills#v1.1.0`.
+Pin a release with `/plugin marketplace add AlgenAI/agent-skills#v1.2.0`.
 
 **Claude Code (skill folder only)**
 
@@ -176,7 +176,7 @@ A read-only lead finder: Python 3.9+ standard library, no installs; Linux, macOS
 
 ```bash
 python3 skills/dpdp-review/scripts/scan.py <repo> [--format md|json] [--max N] \
-    [--patterns extra.json] [--jobs N] [--no-git] [--git-history]
+    [--patterns extra.json] [--jobs N] [--no-git] [--git-history] [--list-detectors]
 ```
 
 It uses up to 8 worker processes (`--jobs`); the output is the same with any number. On an
@@ -186,22 +186,30 @@ Apple M-series laptop a repository of about 900 files takes 2 s, and a folder of
 | Section | What it finds |
 |---|---|
 | Personal data by kind | Contact, names, identity numbers (Aadhaar, PAN, passport, others), bank and salary, health and leave codes, biometrics and photos, children, religion and caste, date of birth, location, employee/HR, customer ids, documents, network ids |
-| Third-party services | LLM, speech, email/SMS, storage, analytics and ad tags (including hand-injected measurement and conversion ids), observability and LLM tracing, identity providers, e-sign/KYC, payments, calendar/CRM, captcha and hosted fonts, chat webhooks |
-| Tracked data files | Git-tracked JSON, XML, CSV, spreadsheets, databases, dumps with counts of emails, phone numbers, person-like keys and name-like values (never the values); a folder of five or more is reported once; file names that look like a person's name or a CV are withheld |
+| Third-party services | LLM, speech, email/SMS, storage, analytics and ad tags (including hand-injected measurement and conversion ids), observability and LLM tracing, AI governance, identity providers, e-sign/KYC, payments, calendar/CRM, captcha and hosted fonts (including CSS `@import`), chat webhooks |
+| Untracked files | Files scanned that git does not track (build output, local exports), grouped by folder; every lead from them is tagged `[not in git]` |
+| Tracked data files | Git-tracked JSON, XML, CSV, spreadsheets, databases, dumps with counts of emails, phone numbers, person-like keys and name-like values (never the values); addresses at reserved domains (`example.*`, `*.test`) and placeholder numbers are not counted, files that pair names with consumer-domain addresses are marked "looks real"; a folder of five or more is reported once; file names that look like a person's name or a CV are withheld |
 | `.gitignore` exceptions | `!path` lines that force files into git |
 | Secrets | Each env or key file (`id_rsa`, `.pem`, `.p12`, `.pfx`...): tracked or not, and with `--git-history` whether it is in history; names of secret variables that are set, in `.env` or YAML form, any case (never values); secret-like tokens in code |
 | Personal emails | Addresses at consumer mail domains in source and tests, and with `--git-history` a count of commits that add or remove them (counts only) |
-| Config switches | Content capture in tracing or logs, retention or expiry unset or zero, token validation off, identity provider open to any tenant, TLS verification off, consent or optional-purpose flags defaulting on or set by code, one-time tokens in URL query strings |
-| Infrastructure | Log retention under one year, backups or storage encryption off, destroyable log buckets, databases without deletion protection, public databases or buckets, secret-named variables as plain task or container values, no cloud audit trail; every region named, to compare across repositories |
-| Erasure leads | Tables (raw SQL, migrations, ORM) that no deletion or retention code names; scheduled jobs; redaction code with no Aadhaar, PAN or Indian mobile patterns |
+| Config switches | Content capture in tracing or logs, retention or expiry unset or zero, token validation off, identity provider open to any tenant, TLS verification off (not for a database on the same host), consent or optional-purpose flags defaulting on or set by code, one-time tokens in URL query strings, agent configuration with housekeeping off |
+| Infrastructure | Log retention under one year, backups or storage encryption off, destroyable log buckets, databases without deletion protection, public databases or buckets, secret-named variables as plain task or container values; missing logging as a lead of its own (no CloudTrail, no log group, a Caddyfile without `log`, compose services without `logging:`); every region named, to compare across repositories |
+| Erasure leads | Tables with personal columns (raw SQL, migrations, ORM) that no deletion or retention code names, following `ON DELETE CASCADE` and noting tables an agent framework creates at run time; scheduled work (cloud schedules, cron, Celery beat, APScheduler, systemd timers, crontab files, worker loops, storage lifecycle rules, HTTP-triggered job routes); redaction code with no Aadhaar, PAN or Indian mobile patterns, itself or in what it imports |
 | Never-deleted statements | Comments and docs that say data is kept forever or archived instead of deleted |
-| Routes | Every FastAPI/Starlette/Flask route (decorators, `add_api_route`; paths include the router's own `prefix`/`url_prefix` and the prefix given where `include_router` or `register_blueprint` mounts it) and Express-style route with no auth signal in its file; module-level auth aliases, router dependencies, inline checks (signature comparison, helpers that raise or return 401/403, followed across modules) are resolved; health routes are counted, not listed; app-level auth middleware is listed |
+| Routes | Every Next.js route handler, Pages API route and Server Action, with the middleware or proxy matcher; every FastAPI/Starlette/Flask route (decorators, `add_api_route`; paths include the router's own `prefix`/`url_prefix` and the prefix given where `include_router` or `register_blueprint` mounts it) and Express-style route with no auth signal in its file; module-level auth aliases, router dependencies, inline checks (signature comparison, helpers that raise or return 401/403, followed across modules) are resolved; health routes are counted, not listed; app-level auth middleware is listed |
 | Public files | Non-asset files under `public/`, `static/` that a static host serves to anyone |
-| Browser | Storage writes (including persisted client state such as zustand `persist`), identity in storage keys, tokens and keys in web storage, speech recognition and cloud voices, geolocation and camera/microphone, HTML injection sinks (including `dangerouslySetInnerHTML`), external scripts and stylesheets without Subresource Integrity (host name only: URLs can carry keys), Content-Security-Policy and its `script-src`; framework configs (Next.js, Vite, Nuxt, SvelteKit, Angular, Astro, Remix, Gatsby) mark a web app |
-| Logs | Log and print calls near personal data |
+| Browser | Storage writes (including persisted client state such as zustand `persist`), identity in storage keys, tokens and keys in web storage, speech recognition and cloud voices, geolocation and camera/microphone, HTML injection sinks (including `dangerouslySetInnerHTML`; fixed strings and constants left out), external scripts and stylesheets without Subresource Integrity (host name only: URLs can carry keys), Content-Security-Policy and its `script-src`, marked when it covers one response rather than the app; framework configs (Next.js, Vite, Nuxt, SvelteKit, Angular, Astro, Remix, Gatsby) mark a web app |
+| Logs | Log and print calls near personal data; audit or request-logging middleware that reads request bodies |
 | Deletion and consent code | Where erasure, retention, consent and rights code lives |
 
-Test files are left out of log, storage, route and config lists. "Not detected" means the scanner
+**Built to grow.** The scanner's code is the `dpdp_scan` package beside `scan.py`. Each
+framework or platform is a detector module in `dpdp_scan/detectors/` (`--list-detectors` shows
+them), services and data kinds are one-line patterns in `dpdp_scan/kinds.py`, and the review
+guidance has a matching note per stack in `references/stacks/`. Adding a stack means adding a
+module, a note and a test; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Test files are left out of log, storage, route and config lists. A detector that fails on one
+file is reported under "Scanner errors" and the scan carries on. "Not detected" means the scanner
 found nothing, not that nothing exists.
 
 **Safe on untrusted repositories.** The scanner never writes into the repository and opens

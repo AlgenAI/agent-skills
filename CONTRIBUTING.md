@@ -23,6 +23,21 @@ Thank you for helping. Issues and pull requests are welcome, especially:
 - Keep it an engineering aid: the skill lists decisions for counsel; it never decides policy
   (retention periods, notice wording) or certifies compliance.
 
+## Adding a framework, platform or service
+
+The skill grows one stack at a time, without touching the core:
+
+| To support | Add | Where |
+|---|---|---|
+| A new service or kind of personal data | one pattern | `scripts/dpdp_scan/kinds.py` |
+| A framework's routes, a scheduler, an infrastructure tool, an agent runtime | a detector module | `scripts/dpdp_scan/detectors/` (its `__init__.py` has the steps) |
+| How to review that stack | a stack note | `references/stacks/` (its README has the shape) |
+| A new duty or check | a checklist item with an ID | `references/checklist.md` |
+
+Each addition comes with a test: a small synthetic fixture with one lead the scanner must find
+and one look-alike it must not report. `python3 skills/dpdp-review/scripts/scan.py
+--list-detectors` shows what is registered.
+
 ## Making a change
 
 ```bash
