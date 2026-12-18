@@ -1,4 +1,4 @@
-# GDPR review: <system or repository>, <YYYY-MM-DD>
+# GDPR Compliance Review: <system or repository>, <YYYY-MM-DD>
 
 > Engineering review against the EU General Data Protection Regulation (Regulation (EU) 2016/679)
 > and the ePrivacy Directive's cookie and marketing rules. Not legal advice. Decisions marked
@@ -37,6 +37,22 @@
 
 Top three risks in one sentence each.
 
+Coverage (counts, not a score: this review does not certify compliance):
+
+| Checks | Count |
+|---|---|
+| Applicable to this system | |
+| Compliant, with evidence | |
+| Findings | |
+| Needs a human | |
+| Not applicable (with reason) | |
+| Processors and other recipients found | |
+| Stores the erasure path does not reach | |
+
+Say separately how confident the review is (what was read, what could not be seen) and what
+the applicability verdict rests on. Never turn these counts into a percentage or a "readiness"
+score: a reader takes it as certification.
+
 ## Personal data map
 
 | Data | Whose | Where stored (repo: table, file, cache, browser, cookie) | Basis | Sent to (country) | Erased when |
@@ -44,6 +60,19 @@ Top three risks in one sentence each.
 
 For several repositories, add the flows between them in one line each: what crosses, how it is
 authenticated, where the receiving side stores or logs it, and in which region.
+
+Optionally, draw the verified flows as a Mermaid diagram, marking stores the erasure path does
+not reach. Draw only flows you have evidence for; mark assumed ones with a dashed line.
+
+```mermaid
+flowchart LR
+  user[User] --> web[Web app] --> api[API] --> db[(Database)]
+  api --> agent[AI agent] --> llm[Model provider]
+  agent --> vec[(Vector store)]
+  agent -.-> traces[(Tracing vendor)]
+  erase[Erasure job] --> db
+  erase -. not reached .-> vec
+```
 
 ## Findings
 

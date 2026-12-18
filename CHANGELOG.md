@@ -5,7 +5,7 @@ SKILL.md); each entry names them. Entries up to 1.2.1 cover dpdp-review only.
 
 ## 1.3.0, 2026-12-18
 
-Skills: **gdpr-review 1.0.0** (new), **dpdp-review 1.2.2**.
+Skills: **gdpr-review 1.0.0** (new), **dpdp-review 1.3.0**.
 
 ### gdpr-review 1.0.0 (new)
 
@@ -21,11 +21,34 @@ Skills: **gdpr-review 1.0.0** (new), **dpdp-review 1.2.2**.
   and DPIA screening (Art. 35).
 - Six behavioural eval cases, written but not yet run.
 
-### dpdp-review 1.2.2
+### Both review skills
 
-No change to what the skill checks. SKILL.md no longer names key files or shows an environment
-lookup in its example finding (text directory scanners flag), and the scanner package is now the
-shared `privacy_scan`.
+- **Review modes:** `full`, `quick`, `diff` (only what a branch or pull request changes, against
+  an earlier report's IDs), `verify` (re-check an earlier report's findings), `applicability`,
+  `ai` and `fix`, named by the user (for example `/gdpr-review diff`) or inferred.
+- **AI privacy checks M6-M8:** memory and vector stores (tenant scope, retention, erasure of
+  embeddings and their metadata), tool permissions and human approval for actions with effects
+  on people, and personal data passed between agents, tools and model routes.
+- **Read-only, without exception:** tracing an AI conversation's deletion is now done by reading
+  the code path, not by deleting a conversation during the review; deletion is proven later by
+  a test with synthetic data as part of an approved fix.
+- **Reports** add coverage counts (applicable, compliant, findings, needs a human, processors,
+  stores erasure does not reach), stated as counts and never as a readiness percentage, and an
+  optional Mermaid diagram of verified data flows.
+- **Law freshness:** `law-verified` date in SKILL.md metadata, the same date and a review
+  schedule in `references/law.md` (before every release, at least every three months); the
+  preflight checks both. Descriptions now lead with the outcome, with wider tags.
+- **Names:** identifiers stay `dpdp-review` and `gdpr-review` permanently; human-readable names
+  are "DPDP Compliance Review" and "GDPR Compliance Review" (headings, docs, README), and
+  CONTRIBUTING sets the naming rules: permanent, descriptive identifiers for every skill, with
+  one pattern per family (`<law>-review` for compliance reviews). The README is the catalogue
+  of all Algen skills, with compliance reviews as the first family.
+
+### dpdp-review 1.3.0
+
+The changes under "Both review skills" above. Also: SKILL.md no longer names key files or shows
+an environment lookup in its example finding (text directory scanners flag), and the scanner
+package is now the shared `privacy_scan`.
 
 ### Repository
 

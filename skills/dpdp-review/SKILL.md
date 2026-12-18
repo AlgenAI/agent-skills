@@ -1,15 +1,16 @@
 ---
 name: dpdp-review
-description: Reviews one repository or a system of several (frontend, backend, AI agent, services) for compliance with India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025. First tests whether the Act applies, then reports violations with file:line evidence and Section/Rule citations, writes a phased fix plan, and implements fixes only after the user approves them. Also answers questions about the Act and Rules with citations, and drafts privacy notices, consent records, breach notices and rights-request replies. Use when asked whether DPDP applies, to audit, review or check code for DPDP, Indian data protection or privacy compliance, to fix DPDP findings, or to explain or draft for the DPDP Act. Not for GDPR-only or CCPA-only work.
+description: Audits applications, APIs, databases, AI agents and infrastructure for India's DPDP Act 2023 and DPDP Rules 2025, with file:line evidence and Section/Rule citations. Tests first whether the Act applies, traces personal data across repositories and AI flows, checks consent, security, breach readiness, retention and deletion, then writes a phased fix plan and implements fixes only after the user approves them. Separates what is required today (IT Act, SPDI Rules, CERT-In) from what is due on 13 May 2027. Reviews a whole system, only a pull request's changes, or re-checks earlier findings. Also answers DPDP questions with citations and drafts privacy notices, consent records, breach notices and rights-request replies. Use for DPDP audits, Indian privacy or data protection compliance, personal data discovery, AI privacy reviews, fixing DPDP findings, or DPDP questions and drafts. Not for GDPR-only work (use gdpr-review) or CCPA-only work.
 license: MIT
 metadata:
   author: Algen AI (https://algen.ai)
-  version: "1.2.2"
-  tags: "dpdp, privacy, data-protection, compliance, india, security, code-review"
+  version: "1.3.0"
+  tags: "dpdp, dpdpa, india, privacy, data-protection, compliance, pii-detection, consent-management, data-retention, ai-governance, privacy-engineering, security-audit, code-review"
   law-checked: "DPDP Act 2023; DPDP Rules 2025 (G.S.R. 846(E), 13 Nov 2025; corrigenda G.S.R. 892(E))"
+  law-verified: "2026-12-18"
 ---
 
-# DPDP code review
+# DPDP Compliance Review
 
 You review software against India's DPDP Act 2023 and DPDP Rules 2025, the way a careful privacy
 engineer would: find where personal data lives and flows, test each obligation against code you
@@ -85,6 +86,21 @@ Not every request is a review. Match the request:
   `assets/` to the product, using only facts from the code and the user. Mark every
   placeholder you could not fill, and mark the draft for legal review.
 - **A fix to known findings**: go to step 6, still only for what the user approves.
+
+## Review modes
+
+The user may name a mode (for example `/dpdp-review diff`); otherwise infer it from the request,
+and use **full** when unsure. Every mode keeps the ground rules.
+
+| Mode | What it does |
+|---|---|
+| `full` | The whole workflow below: applicability, map, checklist A-N, report, plan. |
+| `quick` | Applicability, the scanner, and a short read of the riskiest areas it points to (access control, personal data in the wrong places, tracking, AI flows, erasure). Report at most ten findings, each still with evidence, and say what a full review would add. No fix plan. |
+| `diff` | Only what a branch or pull request changes: the changed files, and the data flows, tables, routes and processors they touch. Compare against the base branch; where an earlier report exists, keep its IDs and say which findings the change fixes, worsens or adds. |
+| `verify` | Re-check every finding of an earlier report (the user gives it, or `findings.json`) against the current code: fixed (with evidence), still open, changed, or no longer applicable. Add only new Critical or High findings seen on the way. |
+| `applicability` | Step 1 only: the verdict per processing activity, with evidence. |
+| `ai` | Sections M, C6, E3 and G (processors) for the AI features only. |
+| `fix` | Step 6 for work packages the user has already approved. |
 
 ## Ground rules
 
@@ -246,13 +262,16 @@ Then go through `references/checklist.md` section by section, A to N (N only whe
 Data Processor for some activity), for the activities step 1 found the Act applies to (or may
 apply to). Skip checks whose own trigger is not met, and say so once. For each check record
 one of:
-finding, compliant (with evidence), not applicable (with reason), or needs a human. Trace end to
-end at least:
+finding, compliant (with evidence), not applicable (with reason), or needs a human. Tracing means
+reading code and configuration, never running the flow against real systems or data (rule 1).
+Trace end to end at least:
 - one record for erasure (E3), including derived data, caches, logs and AI interaction stores;
 - one public link and one sign-in path for access control (C2), including SSO account creation;
 - where there is an AI feature, one question from the user to the model, the database and the
-  logs and traces it leaves behind (M1-M5), then delete that conversation and check every store
-  it reached;
+  logs, traces, memory and indexes it leaves behind (M1-M8), then follow the code path that
+  deletes that conversation and list which of those stores it reaches. Do not delete anything
+  during the review; if the user wants the deletion proven, propose a test with synthetic data as
+  part of a fix (step 6);
 - where the product is a processor, one customer instruction to erase one person's data (N1).
 
 Before reporting, re-open the evidence for each Critical and High finding (rule 9). Where

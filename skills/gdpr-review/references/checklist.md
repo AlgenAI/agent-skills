@@ -488,6 +488,25 @@ itself anonymous is decided case by case, never assumed.
   Configuration that can switch a feature to another hosted model refuses providers not in the
   register. Prompts carry only what the task needs; earlier answers in a conversation can carry
   other people's data into the prompt. If the AI decides about people, H1 applies.
+- M6 Memory and vector stores (Art. 5(1)(e), 17, 25, 32). Agent memory, long-term user
+  profiles, embeddings and the metadata stored beside them (source text, user ids, document
+  titles) are personal data. Each store is scoped per user and per tenant at query time (a
+  retrieval filter that defaults to "all tenants" or trusts a client-supplied tenant id is a C2
+  finding), has a retention period, and is reached by erasure: deleting a document or a person
+  removes its vectors and metadata, not only the source row (E3). Re-embedding jobs and caches of
+  retrieved chunks count as copies.
+- M7 Tool permissions and human approval (Art. 5(1)(c), 22, 25, 32). Each tool an agent can call
+  reaches only the data its task needs, with the asking user's permissions, not a service
+  account's (M1 for queries; the same for file, email, CRM and HTTP tools). Actions with effects
+  on people (sending messages, changing or deleting records, exporting data, decisions about
+  someone) need a human approval step that the model's own output cannot skip, logged with who
+  approved (C3); a decision with significant effects is H1.
+- M8 Data passed between agents and services (Art. 5(1)(b)-(c), 28, 44). Sub-agents, tool calls
+  and agent-to-agent messages carry only what the next step needs: a full conversation or user
+  profile forwarded to every sub-agent or external tool spreads personal data to stores and
+  processors the inventory does not list (A1, G1). Check what each hand-off sends, where the
+  receiver logs or keeps it, and that erasure reaches it (E3). Routing between models or
+  providers by cost or load is a change of processor and often of country (M5, G3).
 
 ## N. When you are a processor (Art. 28, 29, 32, 33(2))
 

@@ -46,6 +46,45 @@ Each addition comes with a test: a small synthetic fixture with one lead the sca
 and one look-alike it must not report. `python3 skills/gdpr-review/scripts/scan.py
 --list-detectors` shows what is registered.
 
+## Naming a skill
+
+Identifiers are permanent: install commands, plugin commands, installed folders, released zips
+and directory listings all use them, and the Agent Skills spec has no alias. So for every skill:
+- lower-case words joined by hyphens, at most 64 characters (the preflight checks this);
+- say what the skill does to what, so a reader can guess it from the name alone
+  (`gdpr-review`, not `privacy-helper`); no "Algen" in the name, since the author field and
+  the repository already say it;
+- never rename it once released. Improve the description, tags, heading and docs instead.
+
+The human-readable name goes in SKILL.md's heading, the skill's docs page and the README.
+
+Each family of skills keeps one pattern. The first skill of a new family sets it here.
+
+**Compliance reviews** check code against a law or standard: `<law-or-standard>-review`.
+
+| Identifier | Human-readable name |
+|---|---|
+| `dpdp-review` | DPDP Compliance Review |
+| `gdpr-review` | GDPR Compliance Review |
+| `hipaa-review` | HIPAA Compliance Review (future) |
+| `soc2-review` | SOC 2 Readiness Review (future) |
+| `iso27001-review` | ISO 27001 Readiness Review (future) |
+| `eu-ai-act-review` | EU AI Act Compliance Review (future) |
+
+Use "Compliance Review" when the skill checks code against a law's duties, and "Readiness
+Review" when the result is evidence toward a certification only an accredited auditor grants.
+Never "audit" or "auditor": these skills do not certify anything.
+
+**Other families** (for example evaluating models, building data pipelines, operating agents)
+choose their pattern when their first skill is added, in the same form: the object, then the
+action, such as `<subject>-eval` or `<system>-migrate`. Add a row here when they do.
+
+The Claude Code plugin `algen-compliance` (`.claude-plugin/`) currently ships every folder in
+`skills/`. Before the first skill of another family is merged, give that family its own plugin
+in `.claude-plugin/marketplace.json` and limit `algen-compliance` to the compliance reviews, so
+installing one does not bring in the other. Keep the `algen-compliance` name: users install it
+by that name.
+
 ## Making a change
 
 ```bash
