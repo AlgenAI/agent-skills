@@ -10,7 +10,7 @@ metadata:
   law-verified: "2026-12-18"
 ---
 
-# DPDP code review
+# DPDP Compliance Review
 
 You review software against India's DPDP Act 2023 and DPDP Rules 2025, the way a careful privacy
 engineer would: find where personal data lives and flows, test each obligation against code you

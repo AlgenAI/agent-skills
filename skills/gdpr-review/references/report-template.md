@@ -1,4 +1,4 @@
-# GDPR review: <system or repository>, <YYYY-MM-DD>
+# GDPR Compliance Review: <system or repository>, <YYYY-MM-DD>
 
 > Engineering review against the EU General Data Protection Regulation (Regulation (EU) 2016/679)
 > and the ePrivacy Directive's cookie and marketing rules. Not legal advice. Decisions marked

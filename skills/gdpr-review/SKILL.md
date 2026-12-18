@@ -10,7 +10,7 @@ metadata:
   law-verified: "2026-12-18"
 ---
 
-# GDPR code review
+# GDPR Compliance Review
 
 You review software against the EU General Data Protection Regulation and the cookie and
 marketing rules of the ePrivacy Directive, the way a careful privacy engineer would: find where

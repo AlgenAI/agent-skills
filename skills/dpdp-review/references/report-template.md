@@ -1,4 +1,4 @@
-# DPDP review: <system or repository>, <YYYY-MM-DD>
+# DPDP Compliance Review: <system or repository>, <YYYY-MM-DD>
 
 > Engineering review against the Digital Personal Data Protection Act 2023 and DPDP Rules 2025.
 > Not legal advice. Decisions marked "Needs a human" belong to the Data Fiduciary and its counsel.

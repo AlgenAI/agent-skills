@@ -1,4 +1,6 @@
-# dpdp-review: India's DPDP Act, checked in your code
+# DPDP Compliance Review for Applications & AI Agents
+
+Skill identifier: `dpdp-review`. India's DPDP Act 2023 and DPDP Rules 2025, checked in your code.
 
 [← All Algen skills](../README.md) · [SKILL.md](../skills/dpdp-review/SKILL.md) · [Evals](../evals/RESULTS.md)
 

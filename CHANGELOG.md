@@ -38,6 +38,9 @@ Skills: **gdpr-review 1.0.0** (new), **dpdp-review 1.3.0**.
 - **Law freshness:** `law-verified` date in SKILL.md metadata, the same date and a review
   schedule in `references/law.md` (before every release, at least every three months); the
   preflight checks both. Descriptions now lead with the outcome, with wider tags.
+- **Names:** identifiers stay `dpdp-review` and `gdpr-review` permanently; human-readable names
+  are "DPDP Compliance Review" and "GDPR Compliance Review" (headings, docs, README), and
+  CONTRIBUTING sets the convention for future skills.
 
 ### dpdp-review 1.3.0
 

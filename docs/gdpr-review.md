@@ -1,4 +1,6 @@
-# gdpr-review: the EU GDPR, checked in your code
+# GDPR Compliance Review for Applications & AI Agents
+
+Skill identifier: `gdpr-review`. The EU GDPR and ePrivacy cookie rules, checked in your code.
 
 [← All Algen skills](../README.md) · [SKILL.md](../skills/gdpr-review/SKILL.md) · [Evals](../evals/README.md#gdpr-review-cases)
 

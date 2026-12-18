@@ -1,4 +1,4 @@
-# Algen agent skills
+# Algen AI Compliance Skills
 
 [![Release](https://img.shields.io/github/v/release/AlgenAI/agent-skills)](https://github.com/AlgenAI/agent-skills/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -16,8 +16,8 @@ that reads [Agent Skills](https://agentskills.io). MIT licensed.
 
 | Skill | Reviews code against | Version | Law verified | Evals | Details |
 |---|---|---|---|---|---|
-| [`dpdp-review`](skills/dpdp-review/SKILL.md) | India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025, with what is in force today under the IT Act, SPDI Rules and CERT-In Directions | 1.3.0 | 18 Dec 2026 | [0.96 with, 0.88 without](evals/RESULTS.md) (on 1.1.0) | [docs](docs/dpdp-review.md) |
-| [`gdpr-review`](skills/gdpr-review/SKILL.md) | The EU GDPR and the ePrivacy Directive's cookie and marketing rules, including transfers outside the EEA | 1.0.0 | 18 Dec 2026 | written, not yet run | [docs](docs/gdpr-review.md) |
+| **DPDP Compliance Review**<br>[`dpdp-review`](skills/dpdp-review/SKILL.md) | India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025, with what is in force today under the IT Act, SPDI Rules and CERT-In Directions | 1.3.0 | 18 Dec 2026 | [0.96 with, 0.88 without](evals/RESULTS.md) (on 1.1.0) | [docs](docs/dpdp-review.md) |
+| **GDPR Compliance Review**<br>[`gdpr-review`](skills/gdpr-review/SKILL.md) | The EU GDPR and the ePrivacy Directive's cookie and marketing rules, including transfers outside the EEA | 1.0.0 | 18 Dec 2026 | written, not yet run | [docs](docs/gdpr-review.md) |
 
 **Modes:** `full`, `quick`, `diff` (a pull request's changes), `verify` (re-check an earlier
 report), `applicability`, `ai`, `fix`; for example `/gdpr-review diff`.

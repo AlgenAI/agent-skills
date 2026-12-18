@@ -46,6 +46,27 @@ Each addition comes with a test: a small synthetic fixture with one lead the sca
 and one look-alike it must not report. `python3 skills/gdpr-review/scripts/scan.py
 --list-detectors` shows what is registered.
 
+## Naming a skill
+
+Identifiers are permanent: install commands, the plugin command
+(`/algen-compliance:<identifier>`), installed folders, released zips and directory listings
+all use them, and the Agent Skills spec has no alias. Choose `<law-or-standard>-review`, lower
+case, and never rename it. The human-readable name goes in SKILL.md's heading, the docs page and
+the README.
+
+| Identifier | Human-readable name |
+|---|---|
+| `dpdp-review` | DPDP Compliance Review |
+| `gdpr-review` | GDPR Compliance Review |
+| `hipaa-review` | HIPAA Compliance Review (future) |
+| `soc2-review` | SOC 2 Readiness Review (future) |
+| `iso27001-review` | ISO 27001 Readiness Review (future) |
+| `eu-ai-act-review` | EU AI Act Compliance Review (future) |
+
+Use "Compliance Review" when the skill checks code against a law's duties, and "Readiness
+Review" when the result is evidence toward a certification only an accredited auditor grants.
+Never "audit" or "auditor": the skills do not certify anything.
+
 ## Making a change
 
 ```bash
