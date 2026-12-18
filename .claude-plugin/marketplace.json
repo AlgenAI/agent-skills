@@ -1,0 +1,15 @@
+{
+  "name": "algen-skills",
+  "description": "Free, open compliance skills for coding agents by Algen AI.",
+  "owner": {
+    "name": "Algen AI",
+    "url": "https://algen.ai"
+  },
+  "plugins": [
+    {
+      "name": "algen-compliance",
+      "source": "./",
+      "description": "Compliance reviews for coding agents: DPDP Act 2023 and DPDP Rules 2025 (India)."
+    }
+  ]
+}

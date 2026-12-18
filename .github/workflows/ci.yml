@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Scanner tests
+        run: python -m unittest discover -s tests -v
+      - name: Scanner runs on this repository, serial and parallel, with the same result
+        shell: python
+        run: |
+          import json, subprocess, sys
+          cmd = [sys.executable, "skills/dpdp-review/scripts/scan.py", ".", "--format", "json"]
+          serial = subprocess.run(cmd + ["--jobs", "1"], capture_output=True, check=True).stdout
+          parallel = subprocess.run(cmd + ["--jobs", "4"], capture_output=True, check=True).stdout
+          assert serial == parallel, "parallel output differs from serial"
+          r = json.loads(serial)
+          assert r["files_scanned"] > 5 and r["git"], r["files_scanned"]
+          assert r["git_history"] == "not requested", r["git_history"]
+          print("files scanned:", r["files_scanned"])
+      - name: Build skill zips
+        run: python scripts/build.py --check
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        with:
+          name: skills
+          path: dist/*.zip
