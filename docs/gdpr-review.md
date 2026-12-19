@@ -24,7 +24,11 @@ in the [main README](../README.md#install).
 `full` (default), `quick` (top risks, at most ten findings), `diff` (only what a branch or pull
 request changes, against an earlier report's IDs), `verify` (re-check an earlier report's
 findings), `applicability`, `ai` (AI features: checks M1-M8, including memory, vector stores,
-tool permissions and data passed between agents), `fix` (approved work packages). Name one, for
+tool permissions and data passed between agents), `fix` (approved work packages), `cloud`
+(only on request: read a deployed AWS account's configuration, never its data, and compare it
+with all the deploy code for drift, resources outside the code and every live region; every
+call goes through `scripts/cloud_read.py`, which runs only read-only calls from its allowlist,
+redacts secret values and masks the account ID; see `references/cloud/aws.md`). Name one, for
 example `/gdpr-review diff`, or the skill infers it.
 
 The law reference was last verified on **18 December 2026**; see `references/law.md` for the
@@ -60,6 +64,10 @@ Verdict: does not apply. A local, single-user budgeting script used for the auth
 purposes (Art. 2(2)(c), household exclusion): no network calls, no accounts, data on one machine.
 Would change it: a hosted or shared version, or processing other people's data.
 ```
+
+Ask for the report as HTML (or a PDF) and the skill saves the Markdown report, then renders it
+with `scripts/render_report.py` as one self-contained page in Algen's style, ready to print. The
+page has no script, loads nothing from the network and adds no score.
 
 ## How it differs
 

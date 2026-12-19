@@ -1,7 +1,7 @@
 {
   "name": "algen-compliance",
   "description": "Compliance reviews for coding agents: find violations with evidence, plan fixes, fix on approval. Covers backends, web frontends, AI agents and infrastructure, across one repository or several. Skills: India's DPDP Act 2023 and DPDP Rules 2025 (dpdp-review); the EU GDPR and ePrivacy cookie rules (gdpr-review).",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "Algen AI",
     "url": "https://algen.ai"

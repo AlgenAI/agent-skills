@@ -4,7 +4,7 @@ description: Audits applications, APIs, databases, AI agents and infrastructure 
 license: MIT
 metadata:
   author: Algen AI (https://algen.ai)
-  version: "1.3.0"
+  version: "1.4.0"
   tags: "dpdp, dpdpa, india, privacy, data-protection, compliance, pii-detection, consent-management, data-retention, ai-governance, privacy-engineering, security-audit, code-review"
   law-checked: "DPDP Act 2023; DPDP Rules 2025 (G.S.R. 846(E), 13 Nov 2025; corrigenda G.S.R. 892(E))"
   law-verified: "2026-12-18"
@@ -62,12 +62,19 @@ lawyer's to decide: list them as decisions, do not decide them in code.
   browser storage, AI features, Indian identifier patterns and processor tools. Read before
   planning fixes.
 - `references/report-template.md`: the report and plan format, for one repository or several.
+- `references/cloud/aws.md`: the `cloud` mode for AWS: sign-in and account confirmation, the
+  region sweep, the read-only calls per check, severities, and how to compare the account with
+  all the deploy code.
 - `references/stacks/README.md`: notes per framework or platform (Next.js, Python web
   frameworks, infrastructure code, agent runtimes): where auth lives, where data hides, what the
   scanner misses. Read the note for each stack the scan finds.
 - `scripts/scan.py`: a read-only, dependency-free scanner (its code is the `privacy_scan` package
   beside it, shared with this repository's other review skills, with one detector per framework). Its output is a map to read from, never evidence
   by itself (see step 2).
+- `scripts/render_report.py`: renders a saved Markdown report as one self-contained HTML page
+  in Algen's style, for readers who will not open Markdown or who want a PDF (see step 4).
+- `scripts/cloud_read.py`: the only way the `cloud` mode calls AWS. It runs only read-only
+  configuration calls from its allowlist, hides sensitive values and masks the account ID.
 - `assets/`: templates to adapt, never to ship unedited: `privacy-notice.md`,
   `consent-record.md`, `breach-notices.md` (person, Board, 72-hour report, CERT-In, processor to
   customer) and `rights-requests.md` (rights page and replies).
@@ -96,17 +103,20 @@ and use **full** when unsure. Every mode keeps the ground rules.
 |---|---|
 | `full` | The whole workflow below: applicability, map, checklist A-N, report, plan. |
 | `quick` | Applicability, the scanner, and a short read of the riskiest areas it points to (access control, personal data in the wrong places, tracking, AI flows, erasure). Report at most ten findings, each still with evidence, and say what a full review would add. No fix plan. |
-| `diff` | Only what a branch or pull request changes: the changed files, and the data flows, tables, routes and processors they touch. Compare against the base branch; where an earlier report exists, keep its IDs and say which findings the change fixes, worsens or adds. |
-| `verify` | Re-check every finding of an earlier report (the user gives it, or `findings.json`) against the current code: fixed (with evidence), still open, changed, or no longer applicable. Add only new Critical or High findings seen on the way. |
+| `diff` | Only what a branch or pull request changes: the changed files, and the data flows, tables, routes and processors they touch. Compare against the base branch; where an earlier report exists, keep its IDs and say which findings the change fixes, worsens or adds. Give each finding a Status line and add a "Changes since" section, as the template shows. |
+| `verify` | Re-check every finding of an earlier report (the user gives it, or `findings.json`) against the current code: fixed (with evidence), still open, changed, or no longer applicable. Add only new Critical or High findings seen on the way. Statuses and "Changes since" as in the template. |
 | `applicability` | Step 1 only: the verdict per processing activity, with evidence. |
 | `ai` | Sections M, C6, E3 and G (processors) for the AI features only. |
 | `fix` | Step 6 for work packages the user has already approved. |
+| `cloud` | Only when the user asks to check a deployed account. The review as chosen, plus the deployed cloud configuration read through `scripts/cloud_read.py` as `references/cloud/aws.md` describes (read-only, settings never data, account confirmed by the user first, every region), compared with the infrastructure code: drift, resources not in code, live regions. |
 
 ## Ground rules
 
 1. Read-only until the user approves a plan. Do not edit files, run migrations, call external
-   services or touch data during the review. Do not write the report into a reviewed repository
-   unless the user asks you to.
+   services or touch data during the review. The one exception is the `cloud` mode, when the
+   user asks for it: read deployed configuration through `scripts/cloud_read.py`, as
+   `references/cloud/aws.md` says, and nothing else. Do not write the report into a reviewed
+   repository unless the user asks you to.
 2. Evidence is code you have read. Every finding cites `path:line` and a short quote. A scanner
    or grep hit is a lead; open the file before reporting it. If you could not confirm something,
    put it under "Needs a human" with the exact question.
@@ -244,7 +254,7 @@ Two places code alone does not show:
   locked to one tenant. Infrastructure code is not production either: when the deploy pipeline
   reads live definitions, or a separate account runs production, list what must be confirmed
   (log retention, secrets handling, database users, regions) under "Needs a human" and use the
-  conditional severity form.
+  conditional severity form, or, when the user asks, read the account in the `cloud` mode.
 - **Installed SDK and framework defaults.** When an SDK sends data out (tracing, telemetry, LLM,
   speech, analytics), read its default settings in the installed package (`.venv`,
   `node_modules`) or its documentation: some export user ids or titles even with "content"
@@ -288,6 +298,17 @@ If they ask for a file without naming a place, save it outside the reviewed repo
 it. If findings will be filed as issues, give each a ticket line and a root cause (the function
 and line that cause it), and offer the optional `findings.json` from the template. File issues
 only after the user approves the report.
+
+When the user asks for an HTML report, a page to share, or a PDF, save the Markdown report
+first, then render it; the Markdown stays the record that `diff` and `verify` read:
+
+```bash
+python3 <skill-dir>/scripts/render_report.py <report.md> -o <report.html>
+```
+
+Write both files outside the reviewed repositories, as above. The page escapes everything,
+loads nothing from the network and adds nothing the report does not say, so never edit the
+HTML by hand to add a score, a chart or content. To print, open it in a browser and save as PDF.
 
 ### 5. Plan
 

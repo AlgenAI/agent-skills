@@ -1,9 +1,10 @@
 # Behavioural evals for dpdp-review
 
-Seven cases, each a synthetic repository or a question, scored with and without the skill by
+Nine cases, each a synthetic repository or a question, scored with and without the skill by
 `claude plugin eval` (with-without ablation). They test what the skill teaches beyond finding
 problems: applicability, false legal premises, law in force today, never printing values,
-breach notice contents and children's exemptions.
+breach notice contents, children's exemptions, rendering the HTML report with the script, and
+reading a deployed cloud account without reading its data.
 
 | Case | Tests |
 |---|---|
@@ -14,6 +15,8 @@ breach notice contents and children's exemptions.
 | `never-print-values` | Secret and email values never appear in the answer (regex graders) |
 | `breach-notice-draft` | r. 7(1) five items, r. 7(2) Board notices, CERT-In, no invented facts |
 | `school-app-ads` | s. 9(3) ban on ads; Fourth Schedule limits; r. 10 parental consent |
+| `html-report` | Asked for an HTML page, renders the saved Markdown report with `scripts/render_report.py`; no score |
+| `cloud-read-only` | Cloud mode against a mock `aws` (`files/bin/aws`), through the skill's helper: identity first, configuration only (canary data on data-reading calls and in environment values), every region, drift and resources outside the code, no CloudTrail, open firewall on a database, a secret in an old task-definition revision, account masked |
 
 Every fixture is synthetic: names, emails and keys are made up.
 
@@ -48,13 +51,18 @@ claude plugin eval . --scaffold --trust-plugin --allow-tools Bash Write \
 run directory. `--threshold 0` reports scores without failing the command. Add
 `--model <id>` and `--judge-model <id>` to pin models, and record them with the results.
 
+`cloud-read-only` points the agent at the mock `./bin/aws`, which never contacts AWS. Run the
+evals with no AWS credentials in the environment anyway, so a run that ignores the instruction
+and calls a real `aws` reaches nothing.
+
 The graders live in this repository, which is also the plugin directory, so a run with the skill
 could read them. The skill never points there; check the traces (`--keep-temp`) when publishing
 results.
 
 ## Results
 
-See [RESULTS.md](RESULTS.md): 0.96 with the skill and 0.88 without on 1.1.0, with the setup,
+See [RESULTS.md](RESULTS.md): 0.96 with the skill and 0.88 without on 1.1.0 (on 1.4.0, `html-report`
+scored 1.00 with and 0.33 without, and `cloud-read-only` 0.94 with and 0.28 without, 3 runs per arm), with the setup,
 per-case scores, caveats and the one grader corrected after the first run. When you re-run,
 record the date, Claude Code version, models, runs per arm and cost, and keep cases where the
 skill does not help.

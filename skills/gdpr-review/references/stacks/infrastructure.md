@@ -33,6 +33,7 @@
   level CloudTrail, Kubernetes manifests' log shipping, modules pulled from a registry, and
   where vendor support staff access data from. Ask for the deployed configuration (Needs a
   human) when the code does not define it.
+  When the user asks, read the deployed account instead (`references/cloud/aws.md`).
 
 ## Fix shapes
 - One log group per service with `retention_in_days` set to the documented period; CloudTrail

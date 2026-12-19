@@ -20,11 +20,12 @@ fix plan, and fixes only when you approve them.
 
 | Skill | Reviews code against | Version | Law verified | Evals | Security | Details |
 |---|---|---|---|---|---|---|
-| **DPDP Compliance Review**<br>[`dpdp-review`](skills/dpdp-review/SKILL.md) | India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025, with what is in force today under the IT Act, SPDI Rules and CERT-In Directions | 1.3.0 | 18 Dec 2026 | [0.96 with, 0.88 without](evals/RESULTS.md) (on 1.1.0) | [![Security grade](https://www.skillsdirectory.com/api/skills/algenai-dpdp-review/badge?v=2)](https://www.skillsdirectory.com/skills/algenai-dpdp-review) | [docs](docs/dpdp-review.md) |
-| **GDPR Compliance Review**<br>[`gdpr-review`](skills/gdpr-review/SKILL.md) | The EU GDPR and the ePrivacy Directive's cookie and marketing rules, including transfers outside the EEA | 1.0.0 | 18 Dec 2026 | written, not yet run | [![Security grade](https://www.skillsdirectory.com/api/skills/algenai-gdpr-review/badge?v=2)](https://www.skillsdirectory.com/skills/algenai-gdpr-review) | [docs](docs/gdpr-review.md) |
+| **DPDP Compliance Review**<br>[`dpdp-review`](skills/dpdp-review/SKILL.md) | India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025, with what is in force today under the IT Act, SPDI Rules and CERT-In Directions | 1.4.0 | 18 Dec 2026 | [0.96 with, 0.88 without](evals/RESULTS.md) (on 1.1.0) | [![Security grade](https://www.skillsdirectory.com/api/skills/algenai-dpdp-review/badge?v=2)](https://www.skillsdirectory.com/skills/algenai-dpdp-review) | [docs](docs/dpdp-review.md) |
+| **GDPR Compliance Review**<br>[`gdpr-review`](skills/gdpr-review/SKILL.md) | The EU GDPR and the ePrivacy Directive's cookie and marketing rules, including transfers outside the EEA | 1.1.0 | 18 Dec 2026 | written, not yet run | [![Security grade](https://www.skillsdirectory.com/api/skills/algenai-gdpr-review/badge?v=2)](https://www.skillsdirectory.com/skills/algenai-gdpr-review) | [docs](docs/gdpr-review.md) |
 
 **Modes:** `full`, `quick`, `diff` (a pull request's changes), `verify` (re-check an earlier
-report), `applicability`, `ai`, `fix`; for example `/gdpr-review diff`.
+report), `applicability`, `ai`, `fix`, `cloud` (compare a deployed AWS account with the
+infrastructure code, read-only, on request); for example `/gdpr-review diff`.
 
 **Works with** Claude Code, Codex, Cursor, Gemini CLI, Windsurf, GitHub Copilot and other agents
 that read Agent Skills. **Reads** any language; the scanner knows Next.js, Express, FastAPI,
@@ -58,7 +59,7 @@ and `-g` to install for all your projects.
 
 Then ask, for example, "Review this repo for GDPR compliance", or run
 `/algen-compliance:gdpr-review`. Pin a release with
-`/plugin marketplace add AlgenAI/agent-skills#v1.3.0`.
+`/plugin marketplace add AlgenAI/agent-skills#v1.4.0`.
 
 **Claude Code (one skill folder)**: copy `skills/<skill>` to `~/.claude/skills/` (all projects)
 or `.claude/skills/` (this project). On Windows, copy it to `$HOME\.claude\skills\`.
@@ -67,6 +68,11 @@ or `.claude/skills/` (this project). On Windows, copy it to `$HOME\.claude\skill
 [releases](https://github.com/AlgenAI/agent-skills/releases) (or build it with
 `python scripts/build.py`) and upload it under Settings, Capabilities, Skills (code execution
 must be on).
+
+**Updating.** A skill installed before a release keeps its old files; install it again the same
+way (for the plugin, `/plugin marketplace update algen-skills`; for a copied folder, replace it).
+Check the `version` in the installed `SKILL.md`: the HTML report needs dpdp-review 1.4.0 or
+gdpr-review 1.1.0 or later, which ship `scripts/render_report.py`.
 
 **Other agents**: copy `skills/<skill>` to the agent's skills folder, or point the agent at it in
 `AGENTS.md`, for example: `For GDPR reviews, follow skills/gdpr-review/SKILL.md and its references/.`
@@ -97,7 +103,8 @@ No skill certifies compliance, and no report gives a compliance percentage.
 3. **Check**: every item of the skill's checklist ends as a finding, compliant, not applicable,
    or a question for a human; erasure, sign-in, tracking and AI flows are traced end to end.
 4. **Report**: findings by severity, each with `path:line`, the provision and a fix; what is
-   already compliant; the questions only a human can answer.
+   already compliant; the questions only a human can answer. In Markdown, and on request as a
+   self-contained HTML page in Algen's style to share or print to PDF.
 5. **Plan**: work packages, each one pull request, with the decisions the business must make.
 6. **Fix**: only the packages you approve, following the repository's own rules, with tests.
 

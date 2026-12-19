@@ -4,7 +4,9 @@
 Usage: python scripts/sync_shared.py [--check]
 
 A skill folder must work on its own (installers copy one folder), so each skill that runs the
-scanner ships its own copy of shared/privacy_scan/ under scripts/privacy_scan/. Edit only the
+scanner ships its own copy of shared/privacy_scan/ under scripts/privacy_scan/ (and of
+shared/report_html/, the HTML report renderer, under scripts/report_html/, and of
+shared/cloud_read/, the read-only AWS helper, under scripts/cloud_read/). Edit only the
 canonical copy in shared/, then run this script. --check changes nothing and exits 1 when a copy
 differs, is missing a file or has an extra one. Standard library only.
 """
@@ -18,7 +20,9 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHARED = {"privacy_scan": os.path.join("scripts", "privacy_scan")}
+SHARED = {"privacy_scan": os.path.join("scripts", "privacy_scan"),
+          "cloud_read": os.path.join("scripts", "cloud_read"),
+          "report_html": os.path.join("scripts", "report_html")}
 SKIP = {"__pycache__", ".DS_Store"}
 
 

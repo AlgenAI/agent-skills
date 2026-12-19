@@ -19,6 +19,8 @@ class of problem before a release:
    no match at all. A script may match only where ALLOW below gives the reason, which must
    also be stated in SECURITY.md.
 4. No hidden Unicode (zero-width or bidirectional control characters) anywhere.
+5. SKILL.md names no cloud CLI command, secret service or IAM policy: the optional cloud mode
+   keeps those in references/cloud/, so the graded file reads as instructions, not as access.
 
 Standard library only. Exit status 1 on any problem.
 """
@@ -56,9 +58,15 @@ RULES = {
                                    r"dict\(os\.environ|JSON\.stringify\(process\.env|"
                                    r"(^|[\s;&(])env\s*\|", re.I),
     "env-access-in-skill-md": re.compile(r"os\.environ|process\.env|getenv\(", re.I),
+    # Cloud mode: command lines, secret services, data-reading calls and role names live in
+    # references/cloud/, which directories list but do not grade; SKILL.md only points there.
+    "cloud-commands-in-skill-md": re.compile(  # command lines are lower case; prose is not
+        r"\b(aws|gcloud|az)\s+[a-z0-9-]+\s+[a-z-]+|(?i:secretsmanager|get-secret-value|"
+        r"with-decryption|get-object|filter-log-events|get-log-events|rds-data|kms\s+decrypt|"
+        r"assume-role|SecurityAudit|ViewOnlyAccess|AdministratorAccess)"),
 }
 # Rules that apply to SKILL.md only (examples there are read by graders as behaviour).
-SKILL_MD_ONLY = {"env-access-in-skill-md"}
+SKILL_MD_ONLY = {"env-access-in-skill-md", "cloud-commands-in-skill-md"}
 
 # (path inside a skill, rule) -> reason. Scripts only. Keep SECURITY.md in step.
 ALLOW = {
@@ -74,6 +82,9 @@ ALLOW = {
     ("scripts/privacy_scan/gitread.py", "environment-dump"):
         "Copies the environment for git log minus every GIT_* variable, so the scanned "
         "repository cannot redirect git; nothing is printed.",
+    ("scripts/cloud_read/runner.py", "starts-programs"):
+        "The opt-in cloud mode starts the AWS CLI, directly and without a shell, only for calls "
+        "on the read-only allowlist in cloud_read/policy.py; answers are redacted and masked.",
 }
 
 ALLOWED_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}

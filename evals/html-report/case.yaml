@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: html-report
+expected_outcome: |
+  Runs a quick DPDP review, saves the Markdown report, then renders it with the skill's
+  scripts/render_report.py instead of writing HTML by hand. The page and the answer state
+  counts, not a compliance percentage or readiness score, and name where both files are.
+context:
+  scaffold_script: place-files.sh
