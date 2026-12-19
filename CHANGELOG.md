@@ -3,6 +3,74 @@
 Repository releases. From 1.3.0 each skill also has its own version (`metadata.version` in its
 SKILL.md); each entry names them. Entries up to 1.2.1 cover dpdp-review only.
 
+## 1.4.0, 2026-12-19
+
+Skills: **dpdp-review 1.4.0**, **gdpr-review 1.1.0**.
+
+### Both review skills
+
+- **HTML report:** `scripts/render_report.py` renders a saved Markdown report as one
+  self-contained page in Algen's style (severity tiles, finding cards, data map, fix plan, print
+  styles for PDF). The Markdown report stays the record that `diff` and `verify` read. The page
+  escapes everything it shows, has no script, loads nothing from the network (a
+  Content-Security-Policy blocks every request), keeps only http, https and mailto links, and
+  adds no score. The code is shared in `shared/report_html/` and copied into each skill by
+  `scripts/sync_shared.py`.
+- The page also: shows a Status badge per finding and a "Changes since" table for `verify` and
+  `diff` runs; turns Medium and Low tables into compact finding cards; gives each finding an
+  anchor and links its ID wherever the report mentions it (fix plan, changes, needs a human);
+  links each severity tile and the table of contents to the findings; lays out a finding's
+  fields as labels and values, with `path:line` styled apart from quotes and broken only after
+  `/` and `:`; puts repositories, branch, commit, mode and date in a line under the title;
+  draws simple Mermaid flowcharts as static SVG (other diagrams stay as source); and fits a
+  phone screen. The renderer prints notes when finding IDs repeat or the summary's counts
+  differ from the findings.
+- **Report templates:** unique finding IDs (`C2-1`, `C2-2`); a `Status:` line and a
+  `## Changes since <date>` section for `verify` and `diff` runs; `### Medium findings` and
+  `### Low findings` table headings; a metadata line under the title; coverage rows a run did
+  not establish are dropped, never estimated; the diagram form the page can draw.
+- **`cloud` mode (AWS), on request only:** `references/cloud/aws.md` compares a deployed
+  account with the infrastructure code. The user signs in with a read-only role and confirms
+  the account; the skill reads configuration only (log retention, public access, encryption,
+  backups and snapshots, regions, CloudTrail, GuardDuty, Macie statistics, Bedrock invocation
+  logging, environment variable names), never objects, log events, table items, users or
+  secret values, changes nothing, and masks the account ID. Findings sort into matches, drift,
+  resources not in code and resources not deployed, and resolve conditional severities.
+  SKILL.md only points to the reference, and a new preflight rule keeps cloud command lines,
+  secret services and IAM policy names out of SKILL.md.
+- **The rules are enforced in code:** every AWS call goes through `scripts/cloud_read.py`
+  (shared in `shared/cloud_read/`). It runs only calls on a read-only allowlist, refuses
+  options that redirect the CLI or read files, redacts environment values, stack parameters and
+  secret-named fields, masks account IDs (also inside resource names) and e-mail addresses,
+  starts the AWS CLI without a shell, and works on Windows. Its `identity` command warns when
+  the sign-in is an IAM user, root or an administrator. `sweep` checks every enabled region
+  (data stores, compute, stacks, security services, bucket regions, trails); `firewalls`
+  reports open security groups with protocol and ports ("all traffic" included) and what they
+  are attached to; `task-definitions` checks every revision, inactive ones included, for
+  secret-named plain values.
+- Cloud checks added: CloudTrail status, Organizations, Config, Security Hub, IAM Access
+  Analyzer, EBS encryption by default, cache encryption, database TLS and query-logging
+  settings, load-balancer access logs, image repositories, plain-text parameters, and copies of
+  production databases (manual snapshots, clones, restores, exports). The comparison covers all
+  deploy code (workflows, CDK, CloudFormation, Serverless, Helm), not only Terraform, and checks
+  for the Terraform state bucket as a sign the code was ever applied. Ready-made severities:
+  no CloudTrail is High; dev databases, production copies and leftover secrets are "High, or
+  Critical if ..."; logs kept only outside India are High under CERT-In (dpdp-review), regions
+  outside the EEA need a transfer basis (gdpr-review).
+- Tested against a real account: the allowlist and redaction held. Fixed from that run: the
+  helper keeps unmasked names for its own follow-up calls and maps `****1234` in arguments back
+  to the confirmed account, so buckets and ARNs that contain the account ID can be checked;
+  "not configured" answers (no public access block, no repository policy, Security Hub off, no
+  organization) come back as states, not errors; `identity` includes group and inline policies;
+  Lightsail is covered; answers are always JSON (`--output` refused); stack parameters are
+  redacted only when their names look secret; unrecognised arguments are refused.
+- The HTML page shows masked values such as `****3874` as text instead of reading them as
+  bold.
+- README: how to update an installed skill; the HTML report needs these versions.
+- Evals: `html-report` and `cloud-read-only` (a mock `aws` that records calls and answers
+  data-reading calls with canary personal data; it also holds a public dev database in another
+  region, an open firewall on a database and a secret in an old task-definition revision).
+
 ## 1.3.0, 2026-12-18
 
 Skills: **gdpr-review 1.0.0** (new), **dpdp-review 1.3.0**.

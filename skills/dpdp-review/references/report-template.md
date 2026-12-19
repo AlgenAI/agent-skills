@@ -1,5 +1,7 @@
 # DPDP Compliance Review: <system or repository>, <YYYY-MM-DD>
 
+Repositories: <names> · Branch: `<branch>` · Commit: `<short sha>` · Mode: <full, quick, diff, verify>
+
 > Engineering review against the Digital Personal Data Protection Act 2023 and DPDP Rules 2025.
 > Not legal advice. Decisions marked "Needs a human" belong to the Data Fiduciary and its counsel.
 > Most obligations commence on 13 May 2027 (G.S.R. 843(E)); dates below say when each fix is due.
@@ -39,6 +41,9 @@ Coverage (counts, not a score: this review does not certify compliance):
 | Processors and other recipients found | |
 | Stores the erasure path does not reach | |
 
+In `verify` and `diff` runs, keep only the rows the run produced (findings, compliant, needs a
+human) and drop the others; never estimate a count the run did not establish.
+
 Say separately how confident the review is (what was read, what could not be seen) and what
 the applicability verdict rests on. Never turn these counts into a percentage or a "readiness"
 score: a reader takes it as certification.
@@ -52,7 +57,9 @@ For several repositories, add the flows between them in one line each: what cros
 authenticated, and where the receiving side stores or logs it.
 
 Optionally, draw the verified flows as a Mermaid diagram, marking stores the erasure path does
-not reach. Draw only flows you have evidence for; mark assumed ones with a dashed line.
+not reach. Draw only flows you have evidence for; mark assumed ones with a dashed line. Keep to
+the simple form below (`flowchart LR`, nodes, `-->`, `-.->`, `-->|label|`): the HTML page draws
+that form as a static picture and shows anything else as source.
 
 ```mermaid
 flowchart LR
@@ -67,6 +74,7 @@ flowchart LR
 ## Findings
 
 ### [SEVERITY] <ID> <title> (<repo>)
+- Status: open (in `verify` and `diff` runs; see below)
 - Ticket: <one-line summary, ready to paste into an issue tracker>
 - Provision: s. ... / r. ... ; due: 13 May 2027, or "in force today" with the law (SPDI r. ...,
   CERT-In); "Good practice" for checks that cite no provision
@@ -78,10 +86,41 @@ flowchart LR
 Conditional severity: `[HIGH; CRITICAL if <setting> is <value> in production]`, with the
 question repeated under "Needs a human".
 
-Medium and Low findings may be a table: ID, Repo, Ticket, Root cause (`path:line`), Fix (WP).
+Keep this heading form (`### [SEVERITY] <ID> <title>`) and the section headings above:
+`scripts/render_report.py` turns them into severity tiles and finding cards when the user asks
+for an HTML page.
 
-When a later review (a new skill version, a re-run) changes the report, mark new and changed
-findings, say what changed (new, re-rated, narrowed, corrected), and keep the earlier IDs stable.
+IDs are unique in a report: the check ID and a number, `C2-1`, `C2-2`, even when only one
+finding uses that check. Other sections (fix plan, needs a human, changes) refer to findings by
+these IDs, and the HTML page links them.
+
+Medium and Low findings may be a table under their own heading, one row per finding:
+
+### Medium findings
+
+| ID | Status | Repo | Ticket | Root cause (`path:line`) | Fix (WP) |
+|---|---|---|---|---|---|
+
+(and `### Low findings` the same way; leave out the Status column in a first review.)
+
+### Status of a finding (`verify` and `diff` runs)
+
+A first review has no Status lines. When a later run (a re-check, a new skill version, a
+change under review) compares with an earlier report, keep the earlier IDs, give each new
+finding the next free number, and put a Status line first in every finding, with one of:
+`open` (unchanged), `fixed` (with the evidence), `new`, `worsened`, `re-rated from <severity>`,
+`narrowed`, `corrected`, `no longer applicable` (with the reason). Then add a section after the
+Summary:
+
+## Changes since <YYYY-MM-DD of the earlier report>
+
+| ID | Status | Was | Now | Note |
+|---|---|---|---|---|
+| C6-1 | fixed | High | | what changed, with `path:line` |
+| M3-1 | re-rated | Medium | High | why |
+| C2-3 | new | | Medium | |
+
+List every finding whose status is not `open`; say in one line how many stay open.
 
 ## Already compliant
 
@@ -118,4 +157,5 @@ inside a reviewed repository unless asked), one object per finding:
  "root_cause": "...", "fix": "...", "work_package": "WP4", "due": "2027-05-13"}
 ```
 
-No personal data or secret values in it, as in the report.
+In `verify` and `diff` runs, add `"status"` with the finding's Status. No personal data or secret
+values in it, as in the report.

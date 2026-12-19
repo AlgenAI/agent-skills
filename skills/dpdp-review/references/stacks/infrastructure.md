@@ -26,6 +26,7 @@
 - Misses: settings made in the console or by scripts outside the repository, organisation-
   level CloudTrail, Kubernetes manifests' log shipping, and modules pulled from a registry.
   Ask for the deployed configuration (Needs a human) when the code does not define it.
+  When the user asks, read the deployed account instead (`references/cloud/aws.md`).
 
 ## Fix shapes
 - One log group per service with `retention_in_days` of at least 365 (r. 8(3)) in an Indian

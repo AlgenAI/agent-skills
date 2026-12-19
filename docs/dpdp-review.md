@@ -27,7 +27,11 @@ the SPDI Rules 2011 and the CERT-In Directions 2022. This skill tells you which 
 `full` (default), `quick` (top risks, at most ten findings), `diff` (only what a branch or pull
 request changes, against an earlier report's IDs), `verify` (re-check an earlier report's
 findings), `applicability`, `ai` (AI features: checks M1-M8, including memory, vector stores,
-tool permissions and data passed between agents), `fix` (approved work packages). Name one, for
+tool permissions and data passed between agents), `fix` (approved work packages), `cloud`
+(only on request: read a deployed AWS account's configuration, never its data, and compare it
+with all the deploy code for drift, resources outside the code and every live region; every
+call goes through `scripts/cloud_read.py`, which runs only read-only calls from its allowlist,
+redacts secret values and masks the account ID; see `references/cloud/aws.md`). Name one, for
 example `/dpdp-review diff`, or the skill infers it.
 
 The law reference was last verified on **18 December 2026**; see `references/law.md` for the
@@ -109,6 +113,8 @@ repository.
 | "Check only the AI assistant" / "only security" | A review limited to some checklist sections (for example M, or C and D). |
 | "Implement WP1 and WP3" | Fixes only the approved work packages, with tests, following the repository's rules. Never commits or pushes unless asked. |
 | "Save the report to `<path>`" | Writes the report there. By default it is returned in the conversation and never written into the reviewed repository. |
+| "Compare infra/ with our AWS account" | `cloud` mode: you sign in with a read-only role (`SecurityAudit` or `ViewOnlyAccess`) and confirm the account; the skill reads configuration only, through its read-only helper, in every region (log retention, public access, encryption, backups, CloudTrail, open firewalls, database settings, old task-definition revisions, copies of production), never objects, log events, tables or secret values, and reports drift, resources outside the code and live regions with both the live setting and `path:line`. |
+| "Give me the report as HTML" / "as a PDF" | Saves the Markdown report, then renders it with `scripts/render_report.py` as one self-contained page in Algen's style: severity counts, finding cards, the data map and fix plan, ready to print to PDF. No script, nothing loaded from the network, no score added. |
 | "Does s. 11 give a right to data portability?" | A cited answer from the skill's law reference, with whether the provision is in force yet; false premises are corrected. |
 | "Draft our breach notices" / "a privacy notice" / "a rights page" | A draft from the templates in `assets/`, filled from the code and your answers, with every unknown left as a marked placeholder for legal review. |
 

@@ -52,12 +52,15 @@ class Skills(unittest.TestCase):
             with open(os.path.join(skill, "SKILL.md"), "w", encoding="utf-8") as f:
                 f.write('---\nname: bad-skill\ndescription: A test skill.\nmetadata:\n'
                         '  author: test\n  version: "1.0.0"\n  tags: "test"\n---\n\n'
-                        "Report each key file (id_rsa, .pem) found.\n")
+                        "Report each key file (id_rsa, .pem) found.\n"
+                        "Never run aws secretsmanager get-secret-value.\n")
             with open(os.path.join(skill, "scripts", "x.py"), "w", encoding="utf-8") as f:
                 f.write("# subprocess.run(..., capture_output=True) is not content capture.\n")
             problems = preflight.check_skill(skill)
             self.assertTrue(any("SKILL.md:10: key-files" in p for p in problems), problems)
             self.assertTrue(any("scripts/x.py:1: starts-programs" in p for p in problems), problems)
+            self.assertTrue(any("SKILL.md:11: cloud-commands-in-skill-md" in p for p in problems),
+                            problems)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
