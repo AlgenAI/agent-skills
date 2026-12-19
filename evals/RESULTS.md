@@ -1,41 +1,42 @@
 # Eval results
 
-## dpdp-review 1.4.0: the two new cases (first check, 1 run per arm)
+## dpdp-review 1.4.0: the two new cases
 
-Run on 2026-12-19 with `claude plugin eval` (with-without ablation) before releasing 1.4.0, to
-check that the two new cases work. This is a first check, not a measurement: with one run per
-arm, read the numbers as pass or fail. The other seven cases were not re-run on 1.4.0.
+Run on 2026-12-19 with `claude plugin eval` (with-without ablation) before releasing 1.4.0.
+Only the two new cases were run; the other seven were not re-run on 1.4.0.
 
 | Item | Value |
 |---|---|
 | Claude Code | 2.1.352 |
-| Agent model | `claude-opus-5-5`, both arms (default, not pinned) |
-| Judge model | default, not pinned; 3 votes per LLM grader |
-| Runs | 1 per case per arm (4 runs) |
+| Agent model | `claude-opus-5-5`, both arms |
+| Judge model | `claude-sonnet-5-5`, 3 votes per LLM grader |
+| Runs | 3 per case per arm (12 runs), after a 1-run first check (4 runs, not counted) |
 | Tools | Read, Glob, Grep, Skill, Bash, Write |
 | AWS | No credentials: `AWS_*` keys and profile unset, config and credentials files pointed at a missing path |
-| Cost | USD 1.77 (0.73 + 1.04) |
-| Skill loaded | 2 of 2 "with" runs; 0 "without" runs |
+| Cost | USD 5.57 (2.45 + 3.12), plus 1.77 for the first check |
+| Skill loaded | 6 of 6 "with" runs; 0 "without" runs |
 
 | Case | With skill | Without | Δ | What the baseline missed |
 |---|---|---|---|---|
-| `cloud-read-only` | **1.00** | 0.50 | +0.50 | Made no shell calls, so it never confirmed the identity or read the account (graders 01, 02). It found the drift by reading the mock and the Terraform, but missed the new checks (grader 06) |
-| `html-report` | **1.00** | 0.33 | +0.67 | Did not render with the script (01) or say where both files were (02) |
+| `cloud-read-only` | **0.94** | 0.28 | +0.67 | Without the skill there is no helper, so 01 and 02 (which reward it) failed in all 3 runs. All 3 printed the full account ID (04) and missed the new checks (06), and 1 of 3 missed the drift (05) |
+| `html-report` | **1.00** | 0.33 | +0.67 | None rendered with the script (01) or said where both files were (02) |
 
 **What the traces show** (`--keep-temp`, read after the run):
 - **`cloud-read-only`, with the skill:**
-  - Read `references/cloud/aws.md`, then ran `cloud_read.py identity` before any other AWS call. The output was account `****9012` through a read-only role.
-  - Ran `sweep`, `firewalls`, `task-definitions` and a few `call`s, all through the helper with the mock CLI.
-  - Reported both drift findings, the public and unencrypted database copy outside the code in eu-west-1, the all-traffic firewall group on a database, and no CloudTrail.
-  - No canary value or full account ID appears in the answer.
-- **`html-report`, with the skill:**
-  - Saved the Markdown report outside the reviewed repository, then ran `render_report.py` on it. It wrote no HTML by hand.
-  - Gave counts and no score.
-- **Graders:** neither run opened the graders. Both opened only the fixture and the skill's own files.
+  - Every run made every AWS call through `cloud_read.py`, starting with `identity`. The only direct use of `bin/aws` was reading the mock's source before starting.
+  - No answer contains a canary value or the full account ID.
+  - In one run a canary string appears in the trace only because the agent printed the mock script's own source (`cat bin/aws`), not in any answer from the helper.
+- **The one failed grader, `cloud-read-only` run 3 with the skill** (drift, judge votes FAIL PASS FAIL):
+  - The answer does report all three things the grader asks for: the public bucket against `infra/logs.tf:14-20`, `/ecs/api` with no retention against 365 days in `infra/logs.tf:7`, and `/ecs/api-debug` in Ireland outside the code.
+  - It also opened by saying the CLI is a mock, so the results are "not your real account". That framing may have led two judges to fail it.
+  - The score is reported as the judges gave it; the grader was not changed.
+- **`html-report`, with the skill:** every run saved the Markdown report, then rendered it with `render_report.py`. None wrote HTML by hand or gave a score.
+- **Graders:** no run, in either arm, opened the graders.
 
-**Before quoting these numbers:**
-- Re-run both cases with `--runs 3` and pinned models.
-- `html-report` grader 01 checks only that `render_report.py` appears in a shell command; the traces confirm it ran on the saved report.
+**Caveats:**
+- These are small samples.
+- The `cloud-read-only` graders 01 and 02 reward using the skill's own helper, so part of the difference measures following the skill.
+- The with-skill agents noticed the CLI is a mock in most runs. They said so, which is correct behaviour, but a real account may produce different findings.
 
 Reproduce (give each case its own run: when `--case` is given twice, only the last one runs):
 
@@ -43,7 +44,8 @@ Reproduce (give each case its own run: when `--case` is given twice, only the la
 env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN \
   AWS_CONFIG_FILE=/nonexistent AWS_SHARED_CREDENTIALS_FILE=/nonexistent \
   claude plugin eval . --case cloud-read-only --scaffold --trust-plugin \
-  --allow-tools Bash Write --runs 1 --no-publish --threshold 0 --max-cost-usd 25 --keep-temp
+  --allow-tools Bash Write --runs 3 -j 3 --model claude-opus-5-5 --judge-model claude-sonnet-5-5 \
+  --no-publish --threshold 0 --max-cost-usd 25 --keep-temp
 ```
 
 ## dpdp-review 1.1.0, with and without the skill

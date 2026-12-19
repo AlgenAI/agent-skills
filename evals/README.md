@@ -61,8 +61,8 @@ results.
 
 ## Results
 
-See [RESULTS.md](RESULTS.md): 0.96 with the skill and 0.88 without on 1.1.0 (the 1.4.0 cases
-`html-report` and `cloud-read-only` passed a first check, 1 run per arm), with the setup,
+See [RESULTS.md](RESULTS.md): 0.96 with the skill and 0.88 without on 1.1.0 (on 1.4.0, `html-report`
+scored 1.00 with and 0.33 without, and `cloud-read-only` 0.94 with and 0.28 without, 3 runs per arm), with the setup,
 per-case scores, caveats and the one grader corrected after the first run. When you re-run,
 record the date, Claude Code version, models, runs per arm and cost, and keep cases where the
 skill does not help.
