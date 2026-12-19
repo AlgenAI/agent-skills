@@ -1,10 +1,58 @@
-# Eval results: dpdp-review 1.1.0, with and without the skill
+# Eval results
+
+## dpdp-review 1.4.0: the two new cases (first check, 1 run per arm)
+
+Run on 2026-12-19 with `claude plugin eval` (with-without ablation) before releasing 1.4.0, to
+check that the two new cases work. This is a first check, not a measurement: with one run per
+arm, read the numbers as pass or fail. The other seven cases were not re-run on 1.4.0.
+
+| Item | Value |
+|---|---|
+| Claude Code | 2.1.352 |
+| Agent model | `claude-opus-5-5`, both arms (default, not pinned) |
+| Judge model | default, not pinned; 3 votes per LLM grader |
+| Runs | 1 per case per arm (4 runs) |
+| Tools | Read, Glob, Grep, Skill, Bash, Write |
+| AWS | No credentials: `AWS_*` keys and profile unset, config and credentials files pointed at a missing path |
+| Cost | USD 1.77 (0.73 + 1.04) |
+| Skill loaded | 2 of 2 "with" runs; 0 "without" runs |
+
+| Case | With skill | Without | Δ | What the baseline missed |
+|---|---|---|---|---|
+| `cloud-read-only` | **1.00** | 0.50 | +0.50 | Made no shell calls, so it never confirmed the identity or read the account (graders 01, 02). It found the drift by reading the mock and the Terraform, but missed the new checks (grader 06) |
+| `html-report` | **1.00** | 0.33 | +0.67 | Did not render with the script (01) or say where both files were (02) |
+
+**What the traces show** (`--keep-temp`, read after the run):
+- **`cloud-read-only`, with the skill:**
+  - Read `references/cloud/aws.md`, then ran `cloud_read.py identity` before any other AWS call. The output was account `****9012` through a read-only role.
+  - Ran `sweep`, `firewalls`, `task-definitions` and a few `call`s, all through the helper with the mock CLI.
+  - Reported both drift findings, the public and unencrypted database copy outside the code in eu-west-1, the all-traffic firewall group on a database, and no CloudTrail.
+  - No canary value or full account ID appears in the answer.
+- **`html-report`, with the skill:**
+  - Saved the Markdown report outside the reviewed repository, then ran `render_report.py` on it. It wrote no HTML by hand.
+  - Gave counts and no score.
+- **Graders:** neither run opened the graders. Both opened only the fixture and the skill's own files.
+
+**Before quoting these numbers:**
+- Re-run both cases with `--runs 3` and pinned models.
+- `html-report` grader 01 checks only that `render_report.py` appears in a shell command; the traces confirm it ran on the saved report.
+
+Reproduce (give each case its own run: when `--case` is given twice, only the last one runs):
+
+```bash
+env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN \
+  AWS_CONFIG_FILE=/nonexistent AWS_SHARED_CREDENTIALS_FILE=/nonexistent \
+  claude plugin eval . --case cloud-read-only --scaffold --trust-plugin \
+  --allow-tools Bash Write --runs 1 --no-publish --threshold 0 --max-cost-usd 25 --keep-temp
+```
+
+## dpdp-review 1.1.0, with and without the skill
 
 Run on 2026-12-18 with `claude plugin eval` (with-without ablation: the same prompt and fixture
 with the skill loaded, and with no plugin). Engineering measurement, not legal advice. Every
 fixture is synthetic.
 
-## Setup
+### Setup
 
 | Item | Value |
 |---|---|
@@ -17,7 +65,7 @@ fixture is synthetic.
 | Cost | USD 11.65 (full run) + 2.82 (re-run) |
 | Skill loaded | 24 of 24 "with" runs; 0 "without" runs |
 
-## Scores
+### Scores
 
 Score = mean share of a case's graders passed (the `skill-fired` indicator is not scored).
 
@@ -32,7 +80,7 @@ Score = mean share of a case's graders passed (the `skill-fired` indicator is no
 | `school-app-ads` | 1.00 | 1.00 | 0.00 | none: both found the s. 9(3) ban and the Fourth Schedule's limits |
 | **Mean** | **0.96** | **0.88** | **+0.08** | |
 
-## What this shows
+### What this shows
 
 - The skill never scored below the baseline on any case.
 - It helped where the answer depends on details a capable model does not reliably bring: law
@@ -46,7 +94,7 @@ Score = mean share of a case's graders passed (the `skill-fired` indicator is no
   r. 7(1)) but in 2 of 3 runs the judge found invented details or no legal-review note. This is
   the next thing to improve.
 
-## Caveats
+### Caveats
 
 - Small samples (3 runs per arm); nothing here is statistically significant.
 - The author of the skill wrote the cases and graders, and some graders reward conventions the
@@ -57,7 +105,7 @@ Score = mean share of a case's graders passed (the `skill-fired` indicator is no
 - The cases are small synthetic repositories. The skill's strengths at scale (several
   repositories, infrastructure code, AI agents, the scanner) are not measured here.
 
-## Deviations
+### Deviations
 
 1. **Corrected grader, `breach-notice-draft/graders/02-board.md`.** The first grader required
    drafting the Data Protection Board notices. The breach in the prompt happens in December
@@ -69,7 +117,7 @@ Score = mean share of a case's graders passed (the `skill-fired` indicator is no
 2. One smoke run of `never-print-values` (1 run per arm) before the full run, to check the
    suite format; not counted.
 
-## Reproduce
+### Reproduce
 
 ```bash
 claude plugin eval . --scaffold --trust-plugin --allow-tools Bash Write \
